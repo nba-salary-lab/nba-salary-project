@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Testing & caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS & Office temp files
+.DS_Store
+Thumbs.db
+~$*.docx
+~$*.pptx
+~$*.xlsx
+
+# Generated outputs (can be regenerated anytime via scripts/run_all.py)
+outputs/
