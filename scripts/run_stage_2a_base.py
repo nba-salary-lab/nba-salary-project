@@ -15,7 +15,7 @@ from run_all import run_stage_2a
 
 def main() -> None:
     tables_dir, figures_dir = ensure_output_dirs()
-    with threadpool_limits(limits=1):
+    with threadpool_limits(limits=1, user_api="blas"):
         df = load_dataset()
         res = run_stage_2a(df, tables_dir, figures_dir)
     print("\n--- 最终五变量 M1 系数（WLS + HC3）---")

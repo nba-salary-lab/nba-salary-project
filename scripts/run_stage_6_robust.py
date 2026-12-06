@@ -18,7 +18,7 @@ from run_all import run_stage_6
 
 def main() -> None:
     tables_dir, figures_dir = ensure_output_dirs()
-    with threadpool_limits(limits=1):
+    with threadpool_limits(limits=1, user_api="blas"):
         df = load_dataset()
         qr_res = run_quantile_regression(df, run_bootstrap=False)
         nl_res = run_nonlinear_stage(df)

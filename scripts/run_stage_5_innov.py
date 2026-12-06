@@ -15,7 +15,7 @@ from run_all import run_stage_5
 
 def main() -> None:
     tables_dir, figures_dir = ensure_output_dirs()
-    with threadpool_limits(limits=1):
+    with threadpool_limits(limits=1, user_api="blas"):
         df = load_dataset()
         nl_res, xgb_res = run_stage_5(df, tables_dir, figures_dir)
     print("\n--- 六模型 10×5 折样本外预测对比 ---")

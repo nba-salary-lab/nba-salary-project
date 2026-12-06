@@ -15,7 +15,7 @@ from run_all import run_stage_2b
 
 def main() -> None:
     tables_dir, figures_dir = ensure_output_dirs()
-    with threadpool_limits(limits=1):
+    with threadpool_limits(limits=1, user_api="blas"):
         df = load_dataset()
         res = run_stage_2b(df, tables_dir, figures_dir)
     print("\n--- 最终高阶四变量 M1 系数（WLS + HC3）---")

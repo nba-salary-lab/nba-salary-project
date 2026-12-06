@@ -1,0 +1,282 @@
+% ===========================================================================
+% 附录：补充数据说明、完整探索图集、模型诊断与稳健性明细
+% ===========================================================================
+\phantomsection
+\pdfbookmark[1]{附录}{sec:appendix}
+\makeatletter
+\def\toclevel@section{2}
+\makeatother
+\fancyhead[R]{\footnotesize\color{slate}附录：补充图表与检验明细}
+\titleformat{\section}
+  {\large\bfseries\color{navy}}
+  {附录 \thesection}{0.6em}{}[\vspace{-0.4em}\textcolor{rulegray}{\rule{\linewidth}{0.6pt}}]
+\renewcommand{\thefigure}{\thesection.\arabic{figure}}
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+
+\begin{center}
+  {\Large\bfseries\color{navy} 附\qquad 录}\\[0.25em]
+  {\small\color{slate} 补充数据说明、探索性统计图集、模型诊断与稳健性检验明细}
+\end{center}
+\vspace{0.3em}
+
+\section{数据清洗流程与全量字段分组}
+\label{app:data}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\linewidth]{desc_00_cleaning.png}
+  \caption{原始三表合并、去重与 431 人最终分析样本构建流程}
+  \label{fig:app_cleaning}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{干净数据集（431 行 $\times$ 68 列）全量字段分组概览}
+  \label{tab:app_cols}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\linewidth}{@{}l c X@{}}
+    \toprule
+    \textbf{字段类别} & \textbf{列数} & \textbf{包含字段} \\
+    \midrule
+    基本信息与标注 & 7 & \texttt{Player}, \texttt{Team}, \texttt{Pos}, \texttt{Age}, \texttt{Num\_Teams}, \texttt{Traded}, \texttt{数据标注} \\
+    薪资因变量组 & 3 & \texttt{Salary\_2025\_26}, \texttt{Salary\_wan}, \logsal{} \\
+    常规赛总计基础统计 & 26 & \texttt{G}, \texttt{GS}, \texttt{MP}, \texttt{FG/FGA/FG\%}, \texttt{3P/3PA/3P\%}, \texttt{2P/2PA/2P\%}, \efg{}, \texttt{FT/FTA/FT\%}, \texttt{ORB/DRB/TRB}, \texttt{AST}, \texttt{STL}, \texttt{BLK}, \texttt{TOV}, \texttt{PF}, \texttt{PTS}, \texttt{Trp-Dbl} \\
+    高阶效率与贡献统计 & 20 & \texttt{PER}, \texttt{TS\%}, \texttt{3PAr}, \texttt{FTr}, \texttt{ORB\%/DRB\%/TRB\%}, \texttt{AST\%}, \texttt{STL\%}, \texttt{BLK\%}, \texttt{TOV\%}, \texttt{USG\%}, \texttt{OWS}, \texttt{DWS}, \texttt{WS}, \texttt{WS/48}, \texttt{OBPM}, \texttt{DBPM}, \texttt{BPM}, \texttt{VORP} \\
+    荣誉与派生建模特征 & 12 & \texttt{Awards}, \texttt{Awards\_flag}, \avgpts{}, \texttt{avg\_AST}, \avgtrb{}, \texttt{avg\_STL}, \texttt{avg\_BLK}, \texttt{avg\_TOV}, \texttt{avg\_FTA}, \mpg{}, \texttt{PPG}, \texttt{Age\_Centered\_Sq} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\clearpage
+\section{描述性统计补充图集}
+\label{app:desc}
+本节收录描述性统计阶段的其余 11 张探索性图表，按薪资梯队与位置分布、技能画像与制度档位、边际分布与交互关系三组整理。
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{desc_03_top40.png}
+    \caption{2025--26 顶薪天梯（前 40 名球员同薪平台）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{desc_05_pos_swarm.png}
+    \caption{五大位置对数薪资蜂群分布与中位数}
+  \end{subfigure}\\[0.5em]
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{desc_06_eff_vol.png}
+    \caption{有效命中率（\efg{}）与每 36 分钟得分产量象限}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{desc_07_mpg_salary.png}
+    \caption{场均出场时间（\mpg{}）与薪资机会曲线}
+  \end{subfigure}
+  \caption{描述性统计补充图集（一）：顶薪结构、位置分布与效率--机会关系}
+  \label{fig:app_desc1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{desc_08_quartile_radar.png}
+    \caption{薪资四分位组（Q1--Q4）技能百分位雷达图}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{desc_10_tier_pos.png}
+    \caption{不同薪资层级的五大位置构成占比}
+  \end{subfigure}\\[0.5em]
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{desc_11_dup_salary.png}
+    \caption{高频重复薪资档位（CBA 底薪与标准合同聚集）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{desc_12_awards.png}
+    \caption{有/无个人奖项球员的薪资分布对比（26.1M vs 5.0M）}
+  \end{subfigure}
+  \caption{描述性统计补充图集（二）：技能画像、薪资层结构、CBA 重复档位与奖项关联}
+  \label{fig:app_desc3}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{desc_13_small_multiples.png}
+    \caption{9 项核心基础指标直方图小倍数（均为非标准正态分布）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{desc_14_age_pos_heat.png}
+    \caption{年龄组 $\times$ 位置薪资中位数热力图（样本 $<3$ 留空）}
+  \end{subfigure}
+  \caption{描述性统计补充图集（三）：基础指标边际分布与年龄$\times$位置交互}
+  \label{fig:app_desc4}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\clearpage
+\section{双路径线性回归筛选与诊断明细（Stage 2a \& 2b）}
+\label{app:linear}
+
+\begin{table}[H]
+  \centering
+  \caption{传统路径（2a）与高阶路径（2b）七种变量筛选结果及折外 CV 对比}
+  \label{tab:app_sel}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lllrrrr@{}}
+    \toprule
+    \textbf{路径} & \textbf{候选模型} & \textbf{入选筛选方法} & \textbf{变量数 $k$} & \textbf{加权调整 $R^2$} & \textbf{BIC} & \textbf{CV RMSE} \\
+    \midrule
+    \multirow{4}{*}{传统路径（2a）}
+      & \textbf{M1（最终）} & 全子集 BIC、前进法、双向法 & 5 & 0.5841 & $-116.02$ & \textbf{0.9563} \\
+      & M2 & 后退法 & 6 & 0.5868 & $-113.84$ & 0.9616 \\
+      & M3 & 全子集 AIC & 7 & 0.5879 & $-109.86$ & 0.9611 \\
+      & M4 & 全子集加权调整 $R^2$、加权 Lasso & 8 & 0.5883 & $-105.30$ & 0.9629 \\
+    \midrule
+    \multirow{4}{*}{高阶路径（2b）}
+      & \textbf{M1（最终）} & 全子集 BIC、前进、后退、双向法 & 4 & 0.5013 & $1205.88$ & \textbf{0.9901} \\
+      & M2 & 全子集 AIC & 6 & 0.5048 & $1212.99$ & 0.9901 \\
+      & M3 & 全子集加权调整 $R^2$ & 7 & 0.5049 & $1217.94$ & 0.9917 \\
+      & M4 & 加权 Lasso & 7 & 0.5036 & $1219.05$ & 0.9918 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{2a_01_residual_diagnostics.png}
+    \caption{传统路径 M1 残差正态性与异方差诊断}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{2a_02_influence_diagnostics.png}
+    \caption{传统路径 M1 Cook's $D$ 与高影响点诊断}
+  \end{subfigure}
+  \caption{传统统计量最终模型 M1 回归诊断（Stage 2a）}
+  \label{fig:app_diag2a}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{2b_01_residual_diagnostics.png}
+    \caption{高阶路径 M1 残差正态性与异方差诊断}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{2b_02_influence_diagnostics.png}
+    \caption{高阶路径 M1 Cook's $D$ 与高影响点诊断}
+  \end{subfigure}
+  \caption{高阶统计量最终模型 M1 回归诊断（Stage 2b）}
+  \label{fig:app_diag2b}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\clearpage
+\section{增量检验、分位数回归与拓展模型补充图表（Stage 3--5）}
+\label{app:innov}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{3_01_cross_correlation.png}
+    \caption{传统核心变量与 10 项高阶指标跨组相关矩阵}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{3_02_paired_cv_comparison.png}
+    \caption{10$\times$5 折配对交叉验证误差差值分布}
+  \end{subfigure}
+  \caption{高阶统计量增量信息检验补充图（Stage 3）}
+  \label{fig:app_incr}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{五核心变量条件分位数回归系数与 Q25--Q75 配对 Bootstrap 差值检验（$B = 500$）}
+  \label{tab:app_qr}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrrrrc@{}}
+    \toprule
+    \textbf{变量} & \textbf{q10} & \textbf{q25} & \textbf{q50} & \textbf{q75} & \textbf{q90} & \textbf{Q25$-$Q75 差值 (95\% CI)} & \textbf{是否显著} \\
+    \midrule
+    \texttt{Age} & $0.1032$ & $0.0885$ & $0.0786$ & $0.0676$ & $0.0703$ & $+0.0209\ [-0.0097,\ +0.0406]$ & 否 \\
+    \efg{} & $-1.6252$ & $-3.0405$ & $-2.6352$ & $-1.2713$ & $-1.4524$ & $-1.7692\ [-3.4468,\ +0.9140]$ & 否 \\
+    \avgpts{} & $3.1280$ & $2.7999$ & $2.3017$ & $1.9356$ & $1.7315$ & $+0.8643\ [-0.2503,\ +1.9187]$ & 否 \\
+    \avgtrb{} & $2.3900$ & $2.1079$ & $1.9230$ & $1.7307$ & $1.4805$ & $+0.3772\ [-1.3263,\ +1.9849]$ & 否 \\
+    \mpg{} & $0.1125$ & $0.0756$ & $0.0716$ & $0.0698$ & $0.0663$ & $+0.0058\ [-0.0113,\ +0.0318]$ & 否 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{5_02_gamlss_scale_ratio.png}
+    \caption{GAMLSS 尺度方程估计（\mpg{} 显著压缩条件波动）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{5_03_gamlss_diagnostics.png}
+    \caption{GAMLSS 标准化残差分布与拟合诊断}
+  \end{subfigure}\\[0.5em]
+  \begin{subfigure}[t]{0.95\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{5_04_six_model_comparison.png}
+    \caption{六模型 10$\times$5 折交叉验证 RMSE / MAE / $R^2$ 横向对比}
+  \end{subfigure}
+  \caption{GAMLSS 异方差诊断与六模型折外表现可视化（Stage 5.1--5.3）}
+  \label{fig:app_stage5_a}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.95\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{5_06_shap_dependence.png}
+    \caption{TreeSHAP 特征依赖曲线（捕捉非线性与交互着色）}
+  \end{subfigure}\\[0.6em]
+  \begin{subfigure}[t]{0.90\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{5_07_shap_interaction_matrix.png}
+    \caption{TreeSHAP 二阶交互强度矩阵（\avgpts{}$\times$\mpg{} 最强）}
+  \end{subfigure}
+  \caption{XGBoost 精确 TreeSHAP 依赖与交互分析（Stage 5.4）}
+  \label{fig:app_stage5_b}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\clearpage
+\section{稳健性与灵敏度检验明细（Stage 6）}
+\label{app:robust}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\linewidth]{6_01_robustness_summary.png}
+  \caption{四项稳健性与灵敏度检验综合可视化（截尾、年龄二次项、样条自由度与树深）}
+  \label{fig:app_robust}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{GAM 与 GAMLSS 样条自由度（$\text{df} = 2\dots 5$）灵敏度明细表}
+  \label{tab:app_robust_tbl}
+  \small
+  \begin{tabular}{@{}lcrrrrrr@{}}
+    \toprule
+    \textbf{检验项} & \textbf{模型/配置} & \textbf{RMSE} & \textbf{MAE} & \textbf{$R^2$} & \textbf{NLL} & \textbf{90\% 覆盖率} & \textbf{90\% 宽度} \\
+    \midrule
+    \multirow{4}{*}{样条自由度（GAM）}
+      & $\text{df}=2$ & 0.9642 & 0.6995 & 0.4802 & 1.3909 & 93.16\% & 3.091 \\
+      & $\text{df}=3$ & 0.9501 & 0.6860 & 0.4954 & 1.3767 & 93.11\% & 3.025 \\
+      & $\text{df}=4$（主模型） & 0.9431 & 0.6784 & 0.5027 & 1.3713 & 92.41\% & 2.975 \\
+      & $\text{df}=5$ & 0.9424 & 0.6768 & 0.5035 & 1.3724 & 92.41\% & 2.949 \\
+    \midrule
+    \multirow{4}{*}{样条自由度（GAMLSS）}
+      & $\text{df}=2$ & 0.9676 & 0.7035 & 0.4765 & 1.3575 & 92.58\% & 3.006 \\
+      & $\text{df}=3$ & 0.9540 & 0.6888 & 0.4912 & 1.3600 & 92.25\% & 2.954 \\
+      & $\text{df}=4$（主模型） & 0.9444 & 0.6779 & 0.5014 & \textbf{1.3542} & 91.44\% & 2.906 \\
+      & $\text{df}=5$ & 0.9443 & 0.6795 & 0.5015 & 1.3653 & 90.51\% & 2.879 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

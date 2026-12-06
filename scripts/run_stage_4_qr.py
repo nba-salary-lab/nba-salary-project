@@ -21,7 +21,7 @@ def main() -> None:
     args = parser.parse_args()
 
     tables_dir, figures_dir = ensure_output_dirs()
-    with threadpool_limits(limits=1):
+    with threadpool_limits(limits=1, user_api="blas"):
         df = load_dataset()
         res = run_stage_4(df, tables_dir, figures_dir, run_bootstrap=not args.skip_boot)
     print("\n--- 五个条件分位点系数对照 ---")

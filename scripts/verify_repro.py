@@ -35,7 +35,7 @@ def check(name: str, actual: float, expected: float, tol: float = 1e-4) -> None:
 
 
 def main() -> None:
-    with threadpool_limits(limits=1):
+    with threadpool_limits(limits=1, user_api="blas"):
         df = load_dataset()
 
         print("\n=== 1. Stage 2A（传统统计量回归）===")
@@ -90,6 +90,9 @@ def main() -> None:
         res_nl = run_nonlinear_stage(df)
         check("5 OLS CV RMSE", res_nl.cv_mean.loc["OLS", "RMSE"], 0.958504, tol=1e-4)
         check("5 FGLS-WLS CV RMSE", res_nl.cv_mean.loc["FGLS-WLS", "RMSE"], 0.956310, tol=1e-4)
+        check("5 FGLS-WLS CV NLL", res_nl.cv_mean.loc["FGLS-WLS", "NLL"], 1.321851, tol=1e-4)
+        check("5 FGLS-WLS CV Coverage90", res_nl.cv_mean.loc["FGLS-WLS", "Coverage90"], 0.925754, tol=1e-4)
+        check("5 FGLS-WLS CV Width90", res_nl.cv_mean.loc["FGLS-WLS", "Width90"], 2.961594, tol=1e-4)
         check("5 GAM CV RMSE", res_nl.cv_mean.loc["GAM", "RMSE"], 0.943127, tol=1e-4)
         check("5 GAM CV R2", res_nl.cv_mean.loc["GAM", "R2"], 0.502721, tol=1e-4)
         check("5 GAMLSS CV RMSE", res_nl.cv_mean.loc["GAMLSS", "RMSE"], 0.944420, tol=1e-4)
@@ -104,23 +107,34 @@ def main() -> None:
         check("5 Age nonlinear Holm p", nl_t.loc["Age", "Holm P-value"], 0.00003, tol=1e-4)
 
         res_xgb = run_xgboost_shap(df, splits=res_nl.splits, stat_cv_per_repeat=res_nl.cv_per_repeat)
-        check("5 XGBoost CV RMSE", res_xgb.six_model_comparison.loc["XGBoost", "RMSE"], 0.949295, tol=5e-4)
+        check("5 XGBoost CV RMSE", res_xgb.six_model_comparison.loc["XGBoost", "RMSE"], 0.949295, tol=1e-4)
+        check("5 XGBoost CV MAE", res_xgb.six_model_comparison.loc["XGBoost", "MAE"], 0.685723, tol=1e-4)
+        check("5 XGBoost CV R2", res_xgb.six_model_comparison.loc["XGBoost", "R2"], 0.496165, tol=1e-4)
         imp = res_xgb.global_importance.set_index("Feature")["Mean Absolute SHAP"]
-        check("5 SHAP MPG", imp["MPG"], 0.562726, tol=2e-3)
-        check("5 SHAP Age", imp["Age"], 0.325318, tol=2e-3)
-        check("5 SHAP avg_PTS", imp["avg_PTS"], 0.286935, tol=2e-3)
+        check("5 SHAP MPG", imp["MPG"], 0.562726, tol=1e-4)
+        check("5 SHAP Age", imp["Age"], 0.325318, tol=1e-4)
+        check("5 SHAP avg_PTS", imp["avg_PTS"], 0.286935, tol=1e-4)
         top_inter = res_xgb.interaction_importance.iloc[0]
         assert {top_inter["Feature 1"], top_inter["Feature 2"]} == {"avg_PTS", "MPG"}
-        check("5 SHAP top interaction avg_PTS x MPG", top_inter["Mean Absolute Interaction"], 0.083668, tol=2e-3)
+        check("5 SHAP top interaction avg_PTS x MPG", top_inter["Mean Absolute Interaction"], 0.083668, tol=1e-4)
+        assert list(res_xgb.case_players["Player"]) == [
+            "Jalen Pickett",
+            "Patrick Williams",
+            "Nick Smith Jr.",
+        ], f"代表性球员案例不符：{list(res_xgb.case_players['Player'])}"
+        cases = res_xgb.case_players.set_index("Player")
+        check("5 Case Jalen Pickett pred", cases.loc["Jalen Pickett", "Predicted LogSalary"], 5.401347, tol=1e-4)
+        check("5 Case Patrick Williams pred", cases.loc["Patrick Williams", "Predicted LogSalary"], 5.356823, tol=1e-4)
+        check("5 Case Nick Smith Jr. pred", cases.loc["Nick Smith Jr.", "Predicted LogSalary"], 5.554352, tol=1e-4)
 
         print("\n=== 6. Stage 6（稳健性检验）===")
         res_6 = run_robustness_suite(df, res_nl, res_xgb, res_4)
         check("6.1 GAM trim RMSE change", res_6.sample_trim_summary.loc["GAM", "RMSE Change"], 0.00497, tol=5e-4)
-        check("6.1 XGBoost trim RMSE change", res_6.sample_trim_summary.loc["XGBoost", "RMSE Change"], 0.01156, tol=1e-3)
+        check("6.1 XGBoost trim RMSE change", res_6.sample_trim_summary.loc["XGBoost", "RMSE Change"], 0.01156, tol=1e-4)
         check("6.2 WLS+Age2 RMSE", res_6.age2_cv_summary.loc[("FGLS-WLS", "加入年龄平方项"), "RMSE"], 0.961554, tol=1e-4)
-        check("6.3 GAM df=5 RMSE", res_6.spline_df_summary.loc[(5, "GAM"), "RMSE"], 0.94242, tol=2e-4)
-        check("6.4 XGB depth=1 RMSE", res_6.xgb_depth_summary.loc[1, "RMSE"], 0.955075, tol=1.5e-3)
-        check("6.4 XGB depth=3 RMSE", res_6.xgb_depth_summary.loc[3, "RMSE"], 0.965448, tol=1.5e-3)
+        check("6.3 GAM df=5 RMSE", res_6.spline_df_summary.loc[(5, "GAM"), "RMSE"], 0.94242, tol=1e-4)
+        check("6.4 XGB depth=1 RMSE", res_6.xgb_depth_summary.loc[1, "RMSE"], 0.955075, tol=1e-4)
+        check("6.4 XGB depth=3 RMSE", res_6.xgb_depth_summary.loc[3, "RMSE"], 0.965448, tol=1e-4)
         assert np.allclose(res_6.xgb_rank_corr["Spearman_rho"].to_numpy(), 1.0)
         assert (
             res_6.xgb_depth_summary.loc[2, "RMSE"]
@@ -128,7 +142,7 @@ def main() -> None:
             < res_6.xgb_depth_summary.loc[3, "RMSE"]
         ), "树深度排序应满足 depth=2 < depth=1 < depth=3"
 
-        print("\n全部 36 项核心指标校验通过。")
+        print("\n全部 44 项核心指标校验通过（全流水线精度一致）。")
 
 
 if __name__ == "__main__":

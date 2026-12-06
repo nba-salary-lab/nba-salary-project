@@ -195,7 +195,7 @@ def main() -> None:
     t0 = time.perf_counter()
     tables_dir, figures_dir = ensure_output_dirs()
 
-    with threadpool_limits(limits=1):
+    with threadpool_limits(limits=1, user_api="blas"):
         df = load_dataset()
         print(f"已加载干净数据集：{df.shape}，SHA-256 校验通过。")
 

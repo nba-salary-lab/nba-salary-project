@@ -176,7 +176,7 @@ def fit_fgls_wls(
 
     beta_wls = np.linalg.lstsq(X_mat * sqrt_w[:, None], y_arr * sqrt_w, rcond=None)[0]
     resid = y_arr - X_mat @ beta_wls
-    sigma2_weighted = float(np.sum(w * resid**2) / (len(y_arr) - X_mat.shape[1]))
+    sigma2_weighted = float(np.mean(w * resid**2))
 
     return FGLSWLSModel(
         features=list(X.columns),
