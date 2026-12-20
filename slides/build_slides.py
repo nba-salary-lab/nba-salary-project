@@ -1283,11 +1283,11 @@ def build_deck():
     add_text(s33, 0.78, 0.68, 6.0, 0.28, "回归分析期末汇报   ·   交流与讨论", size=11.0, color=C_TERRA, bold=True)
     add_line(s33, 0.78, 1.04, 6.50, 1.04, color=C_DARK_RULE, pt=0.8)
 
-    add_text(s33, 0.76, 1.90, 6.2, 1.55, "感谢聆听\n欢迎批评指正",
+    add_text(s33, 0.76, 1.90, 6.2, 1.55, "请大家批评指正",
              disp=True, size=44, color=C_CREAM_TEXT, line_spacing=1.22)
 
     add_text(s33, 0.78, 3.74, 5.8, 0.85,
-             "2025–26 赛季 NBA 球员薪资回归分析报告\n完整代码、清洗数据与一键复现验证脚本已随项目打包提交。",
+             "2025–26 赛季 NBA 球员薪资回归分析报告\n完整代码、清洗数据与一键复现验证脚本已上传github仓库:\nhttps://github.com/nba-salary-lab/nba-salary-project",
              size=13.0, color=C_DARK_MUTED, line_spacing=1.48)
 
     add_line(s33, 0.78, 7.04, 12.55, 7.04, color=C_DARK_RULE, pt=0.7)
