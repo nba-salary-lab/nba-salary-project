@@ -1,4 +1,4 @@
-"""Stage 5.3–5.4 六模型性能对比与 TreeSHAP 可视化模块。"""
+"""Stage 4.3–4.4 XGBoost TreeSHAP 与六模型性能对比可视化模块。"""
 
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ def plot_six_model_comparison(
             ax.text(v + pad * 0.08, idx, f"{v:.4f}", va="center", fontsize=8.5, color=NAVY)
         ax.set(title=f"折外 {metric}", xlabel=metric)
 
-    fig.suptitle("Stage 5.3：六模型 10×5 折样本外预测表现对比", fontsize=13)
+    fig.suptitle("六模型 10×5 折样本外预测表现对比", fontsize=13)
     fig.tight_layout()
     return _finalize(fig, save_path, show)
 
@@ -118,7 +118,7 @@ def plot_shap_global_importance(
     axes[1].set(xlabel="跨 10 轮平均折外 SHAP 值", title="个体 SHAP 分布（蓝=低特征值，橙=高特征值）")
     fig.colorbar(sc, ax=axes[1], fraction=0.04, pad=0.02, label="特征分位（低→高）")
 
-    fig.suptitle("Stage 5.4：XGBoost 折外 TreeSHAP 全局特征归因", fontsize=13)
+    fig.suptitle("XGBoost 折外 TreeSHAP 全局特征归因", fontsize=13)
     fig.tight_layout()
     return _finalize(fig, save_path, show)
 
@@ -149,7 +149,7 @@ def plot_shap_dependence(
         ax.legend(frameon=False, fontsize=8.5)
         fig.colorbar(sc, ax=ax, fraction=0.045, pad=0.02)
 
-    fig.suptitle("Stage 5.4：核心特征的折外 SHAP 依赖关系", fontsize=13)
+    fig.suptitle("核心特征的折外 SHAP 依赖关系", fontsize=13)
     fig.tight_layout()
     return _finalize(fig, save_path, show)
 
@@ -194,7 +194,7 @@ def plot_shap_interaction_matrix(
     axes[1].set_xlim(0, top_inter["Mean Absolute Interaction"].max() * 1.28)
     axes[1].set(xlabel="Mean |SHAP Interaction|", title="Top 6 特征两两交互强度")
 
-    fig.suptitle("Stage 5.4：XGBoost TreeSHAP 特征交互分析", fontsize=13)
+    fig.suptitle("XGBoost TreeSHAP 特征交互分析", fontsize=13)
     fig.tight_layout()
     return _finalize(fig, save_path, show)
 
@@ -249,6 +249,6 @@ def plot_shap_waterfalls(
         ax.set_title(f"{player}\n{crow['Case']}", fontsize=10)
         ax.legend(frameon=False, fontsize=7.8, loc="lower left")
 
-    fig.suptitle("Stage 5.4：代表性球员折外预测的个体 TreeSHAP 分解", fontsize=13)
+    fig.suptitle("代表性球员折外预测的个体 TreeSHAP 分解", fontsize=13)
     fig.tight_layout()
     return _finalize(fig, save_path, show)

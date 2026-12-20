@@ -1,9 +1,9 @@
-"""固定权重下的七种变量筛选引擎（同时服务于 Stage 2A 与 Stage 2B）。
+"""固定权重下的七种变量筛选引擎（同时服务于 Stage 2a 与 Stage 2b）。
 
 涵盖：
 1. 全子集回归（加权调整 R2、AIC、BIC，外加 Mallows' Cp 参考）
 2. 偏 F 检验逐步筛选（前进法、后退法、双向逐步）
-3. 加权 Lasso（支持 2A 的 LassoCV 口径与 2B 的折内加权标准化路径口径）
+3. 加权 Lasso（支持 2a 的 LassoCV 口径与 2b 的折内加权标准化路径口径）
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def _run_weighted_lasso_cv(
     candidate_vars: Sequence[str],
     seed: int,
 ) -> tuple[list[str], dict[str, object]]:
-    """Stage 2A 口径：全样本加权标准化 + sqrt(w) 变换后用 LassoCV 选 alpha。"""
+    """Stage 2a 口径：全样本加权标准化 + sqrt(w) 变换后用 LassoCV 选 alpha。"""
     w = weights / np.mean(weights)
     sqrt_w = np.sqrt(w)
     x_mean = np.average(X, axis=0, weights=w)
@@ -125,7 +125,7 @@ def _run_weighted_lasso_inner(
     seed: int,
     enforce_hierarchy: bool,
 ) -> tuple[list[str], dict[str, object]]:
-    """Stage 2B 口径：每折独立加权标准化，在相对惩罚比例网格上最小化加权验证 MSE。"""
+    """Stage 2b 口径：每折独立加权标准化，在相对惩罚比例网格上最小化加权验证 MSE。"""
     ratios = np.logspace(0, -4, 100)
     inner = KFold(n_splits=5, shuffle=True, random_state=seed)
     losses = []

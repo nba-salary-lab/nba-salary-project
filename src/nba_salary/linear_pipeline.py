@@ -1,4 +1,4 @@
-"""通用线性回归九步流水线（统一驱动 Stage 2A 基础统计量回归与 Stage 2B 高阶统计量回归）。
+"""通用线性回归九步流水线（统一驱动 Stage 2a 传统统计量回归与 Stage 2b 高阶统计量回归）。
 
 执行流程：
   Step 1-2: 全变量初始 OLS
@@ -39,6 +39,7 @@ from .stats_utils import (
     extract_coef_table,
     fit_fgls_wls,
     fit_linear_model,
+    run_hc3_reset_test,
     run_heteroskedasticity_diagnostics,
 )
 
@@ -52,10 +53,13 @@ class LinearPipelineConfig:
     cv_seed: int
     cv_seed_offset: int
     enforce_hierarchy: bool
-    ic_mode: str  # "rss" (2A) or "loglik" (2B)
-    lasso_mode: str  # "lassocv" (2A) or "inner_weighted" (2B)
+    ic_mode: str  # "loglik"（标准对数似然口径，2a/2b 统一使用）或 "rss"
+    lasso_mode: str  # "lassocv" (2a) 或 "inner_weighted" (2b)
+    candidate_ic_mode: str = "loglik"  # 候选模型统一采用对数似然口径计算 AIC/BIC
     include_full_in_cv: bool = False
-    use_t_hc3: bool = True
+    full_wls_use_t_hc3: bool = True  # 全变量 WLS(HC3) 采用自由度校正的 t 分布推断
+    use_t_hc3: bool = True  # 候选模型与最终模型 WLS(HC3) 推断分布（2a 采用渐近 z，2b 采用有限样本 t）
+    effect_steps: tuple[tuple[str, str, float], ...] = ()  # 最终模型代表性步长 (var, label, delta)
 
 
 STAGE_2A_CONFIG = LinearPipelineConfig(
@@ -64,10 +68,19 @@ STAGE_2A_CONFIG = LinearPipelineConfig(
     cv_seed=RANDOM_SEED,
     cv_seed_offset=1,
     enforce_hierarchy=False,
-    ic_mode="rss",
+    ic_mode="loglik",
     lasso_mode="lassocv",
+    candidate_ic_mode="loglik",
     include_full_in_cv=False,
+    full_wls_use_t_hc3=True,
     use_t_hc3=False,
+    effect_steps=(
+        ("Age", "+1 岁", 1.0),
+        ("eFG%", "+1 个百分点 (+0.01)", 0.01),
+        ("avg_PTS", "+0.1 分/分钟", 0.1),
+        ("avg_TRB", "+0.1 篮板/分钟", 0.1),
+        ("MPG", "+1 分钟", 1.0),
+    ),
 )
 
 STAGE_2B_CONFIG = LinearPipelineConfig(
@@ -78,7 +91,9 @@ STAGE_2B_CONFIG = LinearPipelineConfig(
     enforce_hierarchy=True,
     ic_mode="loglik",
     lasso_mode="inner_weighted",
+    candidate_ic_mode="loglik",
     include_full_in_cv=True,
+    full_wls_use_t_hc3=True,
     use_t_hc3=True,
 )
 
@@ -109,6 +124,7 @@ class LinearPipelineResult:
     final_wls_fit: object
     final_coef: pd.DataFrame
     final_effect_pct: pd.DataFrame
+    final_reset_test: dict[str, float | int]
     influence_table: pd.DataFrame
     influence_summary: dict[str, float | int]
     sensitivity_summary: pd.DataFrame
@@ -189,7 +205,7 @@ def run_linear_pipeline(
     n_splits: int = N_SPLITS,
     n_repeats: int = N_REPEATS,
 ) -> LinearPipelineResult:
-    """运行完整的线性回归九步流水线（支持 Stage 2A 与 Stage 2B）。"""
+    """运行完整的线性回归九步流水线（支持 Stage 2a 与 Stage 2b）。"""
     y = df[Y_COL].to_numpy(dtype=float)
     features = list(config.candidate_features)
     ones = np.ones(len(df), dtype=float)
@@ -205,11 +221,12 @@ def run_linear_pipeline(
     weight_model = estimate_fgls_weights(df[features], y)
     weights = weight_model.weights
     full_wls = fit_linear_model(
-        df, y, features, weights=weights, robust=True, use_t=config.use_t_hc3
+        df, y, features, weights=weights, robust=True, use_t=config.full_wls_use_t_hc3
     )
+    full_inf_label = "WLS HC3 t" if config.full_wls_use_t_hc3 else "WLS HC3 z"
     inf_label = "WLS HC3 t" if config.use_t_hc3 else "WLS HC3 z"
-    full_wls_coef = extract_coef_table(full_wls, inf_label)
-    full_wls_metrics = compute_fit_metrics(full_wls, y, weights, ic_mode=config.ic_mode)
+    full_wls_coef = extract_coef_table(full_wls, full_inf_label)
+    full_wls_metrics = compute_fit_metrics(full_wls, y, weights, ic_mode=config.candidate_ic_mode)
     full_wls_diag = run_heteroskedasticity_diagnostics(df, y, features, full_wls, weights)
 
     # 5. 冻结权重下的七种变量筛选
@@ -226,7 +243,7 @@ def run_linear_pipeline(
 
     # 6. 统一比较去重后的候选模型
     cv_models = dict(selection.unique_candidates)
-    if config.include_full_in_cv:
+    if config.include_full_in_cv and tuple(features) not in {tuple(v) for v in cv_models.values()}:
         cv_models["Full12"] = features
 
     cand_rows = []
@@ -235,7 +252,7 @@ def run_linear_pipeline(
         fit_c = fit_linear_model(
             df, y, fields, weights=weights, robust=True, use_t=config.use_t_hc3
         )
-        met_c = compute_fit_metrics(fit_c, y, weights, ic_mode=config.ic_mode)
+        met_c = compute_fit_metrics(fit_c, y, weights, ic_mode=config.candidate_ic_mode)
         diag_c = run_heteroskedasticity_diagnostics(df, y, fields, fit_c, weights)
         supporting = [
             m for m, f in selection.selected_by_method.items() if list(f) == list(fields)
@@ -248,6 +265,7 @@ def run_linear_pipeline(
                 **met_c,
                 "BP_p": diag_c["BP_p"],
                 "Spearman_p": diag_c["Spearman_p"],
+                "Spearman_bonf_min_p": diag_c["Spearman_bonf_min_p"],
                 "max_VIF": diag_c["max_VIF"],
             }
         )
@@ -286,17 +304,27 @@ def run_linear_pipeline(
     )
     final_coef = extract_coef_table(final_wls, inf_label)
 
-    # 计算百分比效应 100*(exp(beta)-1)
+    # 计算百分比效应 100*(exp(beta*delta)-1)
     slope_df = final_coef[final_coef["variable"] != "const"].copy()
+    step_map = {var: (lbl, float(delta)) for var, lbl, delta in config.effect_steps}
+    step_labels = [step_map.get(v, ("+1 原始单位", 1.0))[0] for v in slope_df["variable"]]
+    deltas = np.array([step_map.get(v, ("+1 原始单位", 1.0))[1] for v in slope_df["variable"]], dtype=float)
     final_effect_pct = pd.DataFrame(
         {
             "variable": slope_df["variable"].to_numpy(),
+            "step_label": step_labels,
+            "step_size": deltas,
             "coef": slope_df["coef"].to_numpy(),
-            "pct_change_per_unit": 100.0 * (np.exp(slope_df["coef"].to_numpy()) - 1.0),
-            "ci_low_pct": 100.0 * (np.exp(slope_df["ci_low"].to_numpy()) - 1.0),
-            "ci_high_pct": 100.0 * (np.exp(slope_df["ci_high"].to_numpy()) - 1.0),
+            "pct_change_per_step": 100.0 * (np.exp(slope_df["coef"].to_numpy() * deltas) - 1.0),
+            "ci_low_pct": 100.0 * (np.exp(slope_df["ci_low"].to_numpy() * deltas) - 1.0),
+            "ci_high_pct": 100.0 * (np.exp(slope_df["ci_high"].to_numpy() * deltas) - 1.0),
             "p": slope_df["p"].to_numpy(),
         }
+    )
+
+    # 8.5 固定权重下的 HC3 Ramsey RESET 检验
+    final_reset_test = run_hc3_reset_test(
+        df, y, bic_fields, weights, np.asarray(final_wls.fittedvalues, dtype=float)
     )
 
     # 9. 异常值、影响点与前 5 高 Cook's D 单点移除敏感性
@@ -339,6 +367,7 @@ def run_linear_pipeline(
         final_wls_fit=final_wls,
         final_coef=final_coef,
         final_effect_pct=final_effect_pct,
+        final_reset_test=final_reset_test,
         influence_table=infl_table,
         influence_summary=infl_summary,
         sensitivity_summary=sens_summary,

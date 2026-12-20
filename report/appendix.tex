@@ -54,7 +54,7 @@
 \clearpage
 \section{描述性统计补充图集}
 \label{app:desc}
-本节收录描述性统计阶段的其余 11 张探索性图表，按薪资梯队与位置分布、技能画像与制度档位、边际分布与交互关系三组整理。
+本节收录描述性统计阶段的其余 10 张探索性图表（数据清洗流程图已单独置于附录~\ref{app:data}），按薪资梯队与位置分布、技能画像与制度档位、边际分布与交互关系三组整理。
 
 \begin{figure}[H]
   \centering
@@ -104,7 +104,7 @@
   \centering
   \begin{subfigure}[t]{0.49\linewidth}
     \includegraphics[width=\linewidth]{desc_13_small_multiples.png}
-    \caption{9 项核心基础指标直方图小倍数（均为非标准正态分布）}
+    \caption{9 项核心基础指标分面直方图（均呈非正态分布）}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.49\linewidth}
     \includegraphics[width=\linewidth]{desc_14_age_pos_heat.png}
@@ -130,10 +130,10 @@
     \textbf{路径} & \textbf{候选模型} & \textbf{入选筛选方法} & \textbf{变量数 $k$} & \textbf{加权调整 $R^2$} & \textbf{BIC} & \textbf{CV RMSE} \\
     \midrule
     \multirow{4}{*}{传统路径（2a）}
-      & \textbf{M1（最终）} & 全子集 BIC、前进法、双向法 & 5 & 0.5841 & $-116.02$ & \textbf{0.9563} \\
-      & M2 & 后退法 & 6 & 0.5868 & $-113.84$ & 0.9616 \\
-      & M3 & 全子集 AIC & 7 & 0.5879 & $-109.86$ & 0.9611 \\
-      & M4 & 全子集加权调整 $R^2$、加权 Lasso & 8 & 0.5883 & $-105.30$ & 0.9629 \\
+      & \textbf{M1（最终）} & 全子集 BIC、前进法、双向法 & 5 & 0.5841 & $1149.60$ & \textbf{0.9563} \\
+      & M2 & 后退法 & 6 & 0.5868 & $1151.78$ & 0.9616 \\
+      & M3 & 全子集 AIC & 7 & 0.5879 & $1155.75$ & 0.9611 \\
+      & M4 & 全子集加权调整 $R^2$、加权 Lasso & 8 & 0.5883 & $1160.32$ & 0.9629 \\
     \midrule
     \multirow{4}{*}{高阶路径（2b）}
       & \textbf{M1（最终）} & 全子集 BIC、前进、后退、双向法 & 4 & 0.5013 & $1205.88$ & \textbf{0.9901} \\
@@ -174,7 +174,7 @@
 
 % ---------------------------------------------------------------------------
 \clearpage
-\section{增量检验、分位数回归与拓展模型补充图表（Stage 3--5）}
+\section{增量检验与拓展模型补充图表（Stage 3 \& Stage 4.1--4.4）}
 \label{app:innov}
 
 \begin{figure}[H]
@@ -193,7 +193,7 @@
 
 \begin{table}[H]
   \centering
-  \caption{五核心变量条件分位数回归系数与 Q25--Q75 配对 Bootstrap 差值检验（$B = 500$）}
+  \caption{五核心变量条件分位数回归系数与 Q25--Q75 配对 Bootstrap 差值检验（Stage 4.1，$B = 500$）}
   \label{tab:app_qr}
   \footnotesize
   \setlength{\tabcolsep}{4pt}
@@ -213,19 +213,19 @@
 \begin{figure}[H]
   \centering
   \begin{subfigure}[t]{0.48\linewidth}
-    \includegraphics[width=\linewidth]{5_02_gamlss_scale_ratio.png}
+    \includegraphics[width=\linewidth]{4_2_02_gamlss_scale_ratio.png}
     \caption{GAMLSS 尺度方程估计（\mpg{} 显著压缩条件波动）}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.48\linewidth}
-    \includegraphics[width=\linewidth]{5_03_gamlss_diagnostics.png}
+    \includegraphics[width=\linewidth]{4_2_03_gamlss_diagnostics.png}
     \caption{GAMLSS 标准化残差分布与拟合诊断}
   \end{subfigure}\\[0.5em]
   \begin{subfigure}[t]{0.95\linewidth}
     \centering
-    \includegraphics[width=\linewidth]{5_04_six_model_comparison.png}
+    \includegraphics[width=\linewidth]{4_4_01_six_model_comparison.png}
     \caption{六模型 10$\times$5 折交叉验证 RMSE / MAE / $R^2$ 横向对比}
   \end{subfigure}
-  \caption{GAMLSS 异方差诊断与六模型折外表现可视化（Stage 5.1--5.3）}
+  \caption{GAMLSS 异方差诊断与六模型折外表现可视化（Stage 4.2 与 Stage 4.4）}
   \label{fig:app_stage5_a}
 \end{figure}
 
@@ -233,26 +233,26 @@
   \centering
   \begin{subfigure}[t]{0.95\linewidth}
     \centering
-    \includegraphics[width=\linewidth]{5_06_shap_dependence.png}
+    \includegraphics[width=\linewidth]{4_3_02_shap_dependence.png}
     \caption{TreeSHAP 特征依赖曲线（捕捉非线性与交互着色）}
   \end{subfigure}\\[0.6em]
   \begin{subfigure}[t]{0.90\linewidth}
     \centering
-    \includegraphics[width=\linewidth]{5_07_shap_interaction_matrix.png}
+    \includegraphics[width=\linewidth]{4_3_03_shap_interaction_matrix.png}
     \caption{TreeSHAP 二阶交互强度矩阵（\avgpts{}$\times$\mpg{} 最强）}
   \end{subfigure}
-  \caption{XGBoost 精确 TreeSHAP 依赖与交互分析（Stage 5.4）}
+  \caption{XGBoost 精确 TreeSHAP 依赖与交互分析（Stage 4.3）}
   \label{fig:app_stage5_b}
 \end{figure}
 
 % ---------------------------------------------------------------------------
 \clearpage
-\section{稳健性与灵敏度检验明细（Stage 6）}
+\section{稳健性与灵敏度检验明细（Stage 4.5）}
 \label{app:robust}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.96\linewidth]{6_01_robustness_summary.png}
+  \includegraphics[width=0.96\linewidth]{4_5_01_robustness_summary.png}
   \caption{四项稳健性与灵敏度检验综合可视化（截尾、年龄二次项、样条自由度与树深）}
   \label{fig:app_robust}
 \end{figure}

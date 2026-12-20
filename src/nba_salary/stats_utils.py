@@ -239,8 +239,8 @@ def compute_fit_metrics(
     Parameters
     ----------
     ic_mode:
-        - "loglik": 使用 statsmodels 对数似然口径的 AIC/BIC（Stage 2B 与 Stage 3）
-        - "rss": 使用省略公共常数项的 n*log(SSE_w/n) + penalty 口径（Stage 2A）
+        - "loglik": 使用 statsmodels 标准对数似然口径的 AIC/BIC（Stage 2a / 2b 与 Stage 3 统一使用）
+        - "rss": 使用省略公共常数项的 n*log(SSE_w/n) + penalty 兼容口径
     """
     y_arr = np.asarray(y, dtype=float)
     w = np.ones_like(y_arr) if weights is None else np.asarray(weights, dtype=float)
@@ -314,16 +314,33 @@ def run_heteroskedasticity_diagnostics(
     bp_lm, bp_p, _, bp_f_p = het_breuschpagan(weighted_resid, X, robust=True)
     sp = stats.spearmanr(np.abs(weighted_resid), fitted)
 
+    # 逐变量 Bonferroni 校正 Spearman 秩相关检验
+    k_vars = len(fields)
+    per_var_p = [
+        float(stats.spearmanr(np.abs(weighted_resid), df[col].to_numpy(dtype=float)).pvalue)
+        for col in fields
+    ]
+    sp_bonf_min_p = float(min(min(per_var_p) * k_vars, 1.0)) if per_var_p else np.nan
+
     order = np.argsort(fitted, kind="stable")
     zy = sqrt_w * y_arr
     zx = sqrt_w[:, None] * X
-    gq_f, gq_p, _ = het_goldfeldquandt(
+    n_obs = len(y_arr)
+    split_idx = int(0.4 * n_obs)
+    drop_n = int(0.2 * n_obs)
+    gq_f, _, _ = het_goldfeldquandt(
         zy[order],
         zx[order],
-        split=int(0.4 * len(y_arr)),
-        drop=int(0.2 * len(y_arr)),
+        split=split_idx,
+        drop=drop_n,
         alternative="increasing",
     )
+    # 显式使用精确自由度 (df_high, df_low)，规避 statsmodels 0.14.6 het_goldfeldquandt 自由度传反问题
+    p_cols = zx.shape[1]
+    df_low = split_idx - p_cols
+    df_high = (n_obs - split_idx - drop_n) - p_cols
+    gq_inc_p = float(stats.f.sf(float(gq_f), df_high, df_low))
+    gq_dec_p = float(stats.f.cdf(float(gq_f), df_high, df_low))
 
     vif_df = compute_vif_table(df, fields)
     return {
@@ -333,8 +350,10 @@ def run_heteroskedasticity_diagnostics(
         "BP_F_p": float(bp_f_p),
         "Spearman_rho": float(sp.statistic),
         "Spearman_p": float(sp.pvalue),
+        "Spearman_bonf_min_p": sp_bonf_min_p,
         "GQ_increasing_F": float(gq_f),
-        "GQ_increasing_p": float(gq_p),
+        "GQ_increasing_p": gq_inc_p,
+        "GQ_decreasing_p": gq_dec_p,
         "max_VIF": float(vif_df["VIF"].max()) if len(vif_df) else np.nan,
     }
 
@@ -408,3 +427,27 @@ def wald_block_test(fit, block: Sequence[str]) -> tuple[float, int, float]:
     stat = float(effect @ np.linalg.solve(cov, effect))
     p_val = float(stats.chi2.sf(stat, dof))
     return stat, dof, p_val
+
+
+def run_hc3_reset_test(
+    df: pd.DataFrame,
+    y: np.ndarray,
+    fields: Sequence[str],
+    weights: np.ndarray,
+    fitted: np.ndarray,
+) -> dict[str, float | int]:
+    """固定估计权重下的 HC3 Ramsey RESET 检验（二次项与三次项联合 Wald 检验）。"""
+    X_base = build_design_df(df, fields).to_numpy(dtype=float)
+    y_arr = np.asarray(y, dtype=float)
+    w = np.asarray(weights, dtype=float)
+    fitted_arr = np.asarray(fitted, dtype=float)
+    fitted_z = (fitted_arr - fitted_arr.mean()) / fitted_arr.std()
+    X_reset = np.column_stack([X_base, fitted_z**2, fitted_z**3])
+    reset_fit = sm.WLS(y_arr, X_reset, weights=w).fit(cov_type="HC3", use_t=False)
+    r_mat = np.eye(X_reset.shape[1])[-2:]
+    test_res = reset_fit.wald_test(r_mat, use_f=False, scalar=True)
+    return {
+        "Chi2": float(test_res.statistic),
+        "df": 2,
+        "p": float(test_res.pvalue),
+    }

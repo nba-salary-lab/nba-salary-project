@@ -1,10 +1,10 @@
-"""Stage 6：四项灵敏度分析与稳健性检验。
+"""Stage 4.5：四项灵敏度分析与稳健性检验。
 
 包含四组对照实验：
-  6.1 极端薪资观测：各训练折按 [2.5%, 97.5%] 截尾，验证折完整（6 模型 + 分位数）
-  6.2 年龄函数形式：加入 Age_Centered_Sq（OLS / FGLS-WLS / 分位数）
-  6.3 样条自由度：扫描 df = 2, 3, 4, 5（GAM & GAMLSS）
-  6.4 XGBoost 树深度：扫描 max_depth = 1, 2, 3 及 SHAP 排序稳定性
+  (a) 极端薪资观测：各训练折按 [2.5%, 97.5%] 截尾，验证折完整（6 模型 + 分位数）
+  (b) 年龄函数形式：加入 Age_Centered_Sq（OLS / FGLS-WLS / 分位数）
+  (c) 样条自由度：扫描 df = 2, 3, 4, 5（GAM & GAMLSS）
+  (d) XGBoost 树深度：扫描 max_depth = 1, 2, 3 及 SHAP 排序稳定性
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ from .tree_shap import XGBoostSHAPResult
 
 @dataclass
 class RobustnessResult:
-    """Stage 6 四项灵敏度检验的结构化汇总结果。"""
+    """Stage 4.5 四项灵敏度检验的结构化汇总结果。"""
 
     avg_trimmed_per_fold: float
     sample_trim_summary: pd.DataFrame
@@ -62,7 +62,7 @@ def _run_trimming_sensitivity(
     xgb_res: XGBoostSHAPResult,
     qr_res: QuantileRegressionResult,
 ) -> tuple[float, pd.DataFrame, pd.DataFrame]:
-    """6.1 训练折 2.5%/97.5% 截尾敏感性检验。"""
+    """(a) 训练折 2.5%/97.5% 截尾敏感性检验。"""
     X_core = df[CORE_FEATURES]
     X_full = df[FULL_TRADITIONAL_FEATURES]
     n_repeats = max(s.repeat for s in splits)
@@ -167,7 +167,7 @@ def _run_age_quadratic_sensitivity(
     nonlinear_res: NonlinearStageResult,
     qr_res: QuantileRegressionResult,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """6.2 年龄平方项敏感性检验。"""
+    """(b) 年龄平方项敏感性检验。"""
     age2_cols = [*CORE_FEATURES, "Age_Centered_Sq"]
     X_age2 = df[age2_cols]
     X_full = df[FULL_TRADITIONAL_FEATURES]
@@ -235,14 +235,14 @@ def _run_spline_df_sensitivity(
     nonlinear_res: NonlinearStageResult,
     dfs: tuple[int, ...] = (2, 3, 4, 5),
 ) -> pd.DataFrame:
-    """6.3 GAM/GAMLSS 样条自由度敏感性（复用 df=4 基准结果，无全局副作用）。"""
+    """(c) GAM/GAMLSS 样条自由度敏感性（复用 df=4 基准结果，无全局副作用）。"""
     X_core = df[CORE_FEATURES]
     n_repeats = max(s.repeat for s in splits)
     n = len(y)
     rows = []
 
     for sdf in dfs:
-        if sdf == SPLINE_DF:
+        if sdf == nonlinear_res.full_model.spline_df:
             oof_pair = {
                 m: (nonlinear_res.oof_mu[m], nonlinear_res.oof_sigma[m])
                 for m in ("GAM", "GAMLSS")
@@ -279,16 +279,20 @@ def _run_xgb_depth_sensitivity(
     xgb_res: XGBoostSHAPResult,
     depths: tuple[int, ...] = (1, 2, 3),
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """6.4 XGBoost 树深度敏感性及 SHAP 特征排名 Spearman 一致性。"""
+    """(d) XGBoost 树深度敏感性及 SHAP 特征排名 Spearman 一致性。"""
     X_ml = df[CORE_FEATURES].to_numpy(dtype=float)
     n_repeats = max(s.repeat for s in splits)
     n, p = X_ml.shape
 
-    oof_by_depth: dict[int, np.ndarray] = {2: xgb_res.oof_pred}
-    shap_by_depth: dict[int, np.ndarray] = {2: xgb_res.shap_values}
+    base_depth = int(XGB_PARAMS["max_depth"])
+    oof_by_depth: dict[int, np.ndarray] = {}
+    shap_by_depth: dict[int, np.ndarray] = {}
+    if base_depth in depths:
+        oof_by_depth[base_depth] = xgb_res.oof_pred
+        shap_by_depth[base_depth] = xgb_res.shap_values
 
     for depth in depths:
-        if depth == 2:
+        if depth in oof_by_depth:
             continue
         params = dict(XGB_PARAMS)
         params["max_depth"] = depth

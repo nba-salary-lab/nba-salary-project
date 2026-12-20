@@ -57,6 +57,8 @@ def load_dataset(
     if missing.any():
         bad = missing[missing > 0].to_dict()
         raise ValueError(f"建模核心字段存在缺失值：{bad}")
+    if not np.isfinite(df[model_cols].to_numpy(dtype=float)).all():
+        raise ValueError("建模核心字段存在无穷大（±inf）数值。")
 
     return df
 

@@ -1,4 +1,4 @@
-"""单独运行 Stage 2B：高阶统计量回归九步流水线。"""
+"""单独运行 Stage 2b：高阶统计量回归九步流水线。"""
 
 from __future__ import annotations
 

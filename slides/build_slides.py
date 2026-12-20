@@ -1,16 +1,13 @@
-"""Build the refined 33-slide 2025-26 NBA Salary Regression Presentation (.pptx).
+"""Build the 36-slide 2025-26 NBA Salary Regression Presentation (.pptx).
 
-Upgrades in V3:
-  1. Sleek top 5-section academic breadcrumb navigation bar (current section highlighted
+Layout & design specifications:
+  1. Top 5-section academic breadcrumb navigation bar (current section highlighted
      in terracotta with a matching tab indicator; inactive sections muted warm stone).
-  2. Removed the confusing partial orange underline under subtitles -> clean uniform hairline.
-  3. Replaced monotonous "centered chart + bottom gray banner" with natural 62:38 editorial
-     asymmetric layouts (left large chart + right frameless margin notes) for single charts,
-     and clean frameless notes under full-width panoramic charts.
-  4. Eliminated sandwich layouts on P20 (Stage 3) and P25 (GAMLSS scale) via balanced 2-column
-     designs; completely clarified P12 into a 3-second causal flow (OLS tests -> arrow -> FGLS fix).
-  5. Strict 2-font system (微软雅黑 unified for all body/English/tables; 华文中宋 for titles only),
-     zero question marks, zero colon templates, zero hype clichés.
+  2. Uniform hairline divider under slide titles and subtitles.
+  3. Balanced 62:38 editorial asymmetric layouts (left chart + right frameless margin notes)
+     for single charts, and clean frameless notes under full-width panoramic charts.
+  4. Balanced 2-column layouts for Stage 3 incremental tests and GAMLSS scale equations.
+  5. Unified Chinese/English typography (Microsoft YaHei body/tables, STZhongsong headings).
 """
 from pathlib import Path
 from PIL import Image
@@ -30,10 +27,10 @@ ROOT_DIR = PROJECT_DIR.parent
 DESC_DIR = ROOT_DIR / "描述性统计图片"
 FIG_DIR = PROJECT_DIR / "outputs" / "figures"
 ASSET_DIR = SLIDES_DIR / "assets"
-OUT_PPTX = SLIDES_DIR / "NBA球员薪资回归分析_2025-26_v3.pptx"
+OUT_PPTX = SLIDES_DIR / "NBA球员薪资回归分析_2025-26.pptx"
 
 # ---------------------------------------------------------------------------
-# Palette (Anthropic Warm Parchment x Restrained NBA Terracotta & Navy)
+# Palette (Warm Parchment x Restrained NBA Terracotta & Navy)
 # ---------------------------------------------------------------------------
 C_PAMPAS = RGBColor(0xF5, 0xF3, 0xEE)
 C_OATMEAL = RGBColor(0xEC, 0xE8, 0xDF)
@@ -65,11 +62,19 @@ CW = MR - ML    # 12.093"
 TOTAL_SLIDES = 36
 
 NAV_SECTIONS = [
-    ("01 背景与数据", 1.78),
-    ("02 描述性统计", 1.78),
-    ("03 线性回归与诊断", 2.18),
-    ("04 模型拓展与稳健性", 2.38),
-    ("05 结论与应用", 1.78),
+    ("01 背景与描述统计", 1.92),
+    ("02 双路径线性回归", 1.92),
+    ("03 高阶增量检验", 1.72),
+    ("04 拓展建模与稳健性", 2.12),
+    ("05 结论与应用", 1.62),
+]
+
+DIVIDER_NAV_SECTIONS = [
+    ("01 背景与描述", 1.20),
+    ("02 线性回归", 1.08),
+    ("03 增量检验", 1.08),
+    ("04 拓展稳健", 1.08),
+    ("05 结论应用", 1.04),
 ]
 
 
@@ -326,7 +331,7 @@ def add_chrome(slide, slide_num, active_idx, title_text, subtitle_text=None):
         slide.shapes.add_picture(str(ball_path), Inches(ML), Inches(0.115), width=Inches(0.19), height=Inches(0.19))
 
     # 5 Section Navigation Tabs (active section highlighted in terracotta + exact bottom indicator)
-    cur_x = ML + 0.34
+    cur_x = ML + 0.32
     for idx, (sec_label, tab_w) in enumerate(NAV_SECTIONS):
         is_act = (idx == active_idx)
         add_text(slide, cur_x, 0.07, tab_w, 0.28, sec_label,
@@ -336,12 +341,12 @@ def add_chrome(slide, slide_num, active_idx, title_text, subtitle_text=None):
             # Indicator bar strictly aligned under the active navigation tab!
             add_line(slide, cur_x + 0.14, nav_h - 0.022, cur_x + tab_w - 0.14, nav_h - 0.022, color=C_TERRA_DEEP, pt=2.2)
         if idx < len(NAV_SECTIONS) - 1:
-            add_text(slide, cur_x + tab_w, 0.07, 0.16, 0.28, "·", size=10.5, color=C_HAIRLINE,
+            add_text(slide, cur_x + tab_w, 0.07, 0.15, 0.28, "·", size=10.5, color=C_HAIRLINE,
                      align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.0)
-        cur_x += tab_w + 0.16
+        cur_x += tab_w + 0.15
 
     # Slide counter on right of top bar
-    add_text(slide, MR - 1.25, 0.07, 1.25, 0.28, f"{slide_num:02d} / {TOTAL_SLIDES}",
+    add_text(slide, MR - 1.10, 0.07, 1.10, 0.28, f"{slide_num:02d} / {TOTAL_SLIDES}",
              size=9.5, color=C_MUTED, align=PP_ALIGN.RIGHT, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.0)
 
     # Clean Display Title (no partial orange underline anywhere!)
@@ -371,14 +376,14 @@ def build_section_divider(prs, slide_num, active_idx, num_str, tag_str, cn_title
     if (ASSET_DIR / court_img).exists():
         slide.shapes.add_picture(str(ASSET_DIR / court_img), Inches(6.93), Inches(0.0), width=Inches(6.4), height=Inches(7.5))
 
-    # Top subtle dark navigation breadcrumb
+    # Top subtle dark navigation breadcrumb strictly contained within left panel (x = 0.78..6.50)
     cur_x = 0.78
-    for idx, (sec_label, tab_w) in enumerate(NAV_SECTIONS):
+    for idx, (sec_label, tab_w) in enumerate(DIVIDER_NAV_SECTIONS):
         is_act = (idx == active_idx)
         add_text(slide, cur_x, 0.22, tab_w, 0.26, sec_label,
-                 size=9.5, color=C_TERRA if is_act else RGBColor(0x6E, 0x6B, 0x65),
+                 size=8.5, color=C_TERRA if is_act else RGBColor(0x6E, 0x6B, 0x65),
                  bold=is_act, align=PP_ALIGN.LEFT, line_spacing=1.0)
-        cur_x += tab_w + 0.14
+        cur_x += tab_w + 0.06
     add_line(slide, 0.78, 0.56, 6.50, 0.56, color=C_DARK_RULE, pt=0.75)
 
     add_text(slide, 0.78, 0.88, 6.0, 0.28, tag_str, size=11.0, color=C_TERRA, bold=True)
@@ -386,11 +391,14 @@ def build_section_divider(prs, slide_num, active_idx, num_str, tag_str, cn_title
     add_text(slide, 0.78, 2.54, 5.9, 1.25, cn_title, disp=True, size=32, color=C_CREAM_TEXT, line_spacing=1.24)
     add_text(slide, 0.78, 3.86, 5.8, 0.85, subtitle, size=13.0, color=C_DARK_MUTED, line_spacing=1.45)
 
-    add_line(slide, 0.78, 4.92, 6.50, 4.92, color=C_DARK_RULE, pt=0.8)
+    add_line(slide, 0.78, 4.86, 6.50, 4.86, color=C_DARK_RULE, pt=0.8)
+    step_y = 0.37 if len(items) >= 5 else 0.44
+    start_y = 5.00 if len(items) >= 5 else 5.08
+    item_sz = 11.8 if len(items) >= 5 else 12.5
     for i, (code, label) in enumerate(items):
-        by = 5.10 + i * 0.44
-        add_text(slide, 0.78, by, 1.15, 0.32, code, size=11.0, color=C_TERRA, bold=True)
-        add_text(slide, 1.98, by, 4.70, 0.32, label, size=12.5, color=C_CREAM_TEXT)
+        by = start_y + i * step_y
+        add_text(slide, 0.78, by, 1.15, 0.30, code, size=10.8, color=C_TERRA, bold=True)
+        add_text(slide, 1.98, by, 4.70, 0.30, label, size=item_sz, color=C_CREAM_TEXT)
 
     add_line(slide, 0.78, 7.04, 12.55, 7.04, color=C_DARK_RULE, pt=0.7)
     add_text(slide, 0.78, 7.10, 6.0, 0.24, "2025–26 赛季 NBA 球员薪资回归分析", size=9.2, color=C_DARK_MUTED)
@@ -399,7 +407,7 @@ def build_section_divider(prs, slide_num, active_idx, num_str, tag_str, cn_title
 
 
 # ---------------------------------------------------------------------------
-# Build All 33 Slides
+# Build All 36 Slides
 # ---------------------------------------------------------------------------
 def build_deck():
     prs = Presentation()
@@ -434,16 +442,17 @@ def build_deck():
     add_text(s1, 0.76, 6.62, 6.5, 0.28, "2026 年 12 月", size=11.5, color=C_SUB)
 
     # =======================================================================
-    # P2: 章节过渡页 · 01 背景与数据
+    # P2: 章节过渡页 · 01 背景与描述统计（Stage 1）
     # =======================================================================
     build_section_divider(
-        prs, 2, 0, "01", "第一部分 · 背景描述与数据概述",
-        "研究背景、数据清洗\n与整体分析框架",
-        "交代 NBA 劳资协议背景下的薪资数据特征，说明 431 名球员样本的合并口径、因变量对数设定与五阶段分析流程。",
+        prs, 2, 0, "01", "Stage 1 · 背景描述、数据清洗与描述性统计",
+        "研究背景、数据清洗\n与描述性统计分析",
+        "交代 NBA 劳资协议背景与 431 名球员样本清洗口径，梳理整体五阶段框架，并展示薪资分布、年龄轨迹、出场机会与相关性特征。",
         [
-            ("P3", "选题背景与研究内容"),
-            ("P4", "数据清洗流程与对数薪资因变量设定"),
+            ("P3–4", "选题背景、数据清洗与对数薪资设定"),
             ("P5", "候选变量分组与整体五阶段分析流程"),
+            ("P6–7", "薪资分布、洛伦兹曲线与年龄薪资轨迹"),
+            ("P8–9", "场均出场时间分布与基础指标相关性矩阵"),
         ],
         "section_q1_intro.png"
     )
@@ -518,11 +527,11 @@ def build_deck():
         "所有模型均在统一 10 次重复 5 折交叉验证下评估样本外误差，权重与标准化参数全部在训练折内重新估计。"
     )
     stages4 = [
-        ("第一阶段", "数据清洗与描述", "分布特征与基尼系数\n年龄曲线与机会关系\n相关性与共线性预警", C_NAVY),
-        ("第二阶段", "双路径线性回归", "OLS 异方差三重检验\n两步 FGLS-WLS + HC3\n7 法筛选、VIF 与诊断", C_TERRA_DEEP),
-        ("第三阶段", "高阶增量检验", "5 传统 + 10 高阶嵌套\nHC3 联合 Wald 检验\nHolm 校正与 VIF 检查", C_TERRA_DEEP),
-        ("第四阶段", "非线性与可解释", "条件分位数与 Bootstrap\nGAM 样条与 GAMLSS\nXGBoost 与 TreeSHAP", C_TEAL),
-        ("第五阶段", "稳健性检验", "2.5% 极端薪资截尾\n线性加 Age² 对比\n样条自由度与树深", C_CHARCOAL),
+        ("Stage 1", "数据清洗与描述", "分布特征与基尼系数\n年龄与出场机会曲线\n相关性与共线性预警", C_NAVY),
+        ("Stage 2", "双路径线性回归", "OLS 异方差三重检验\n两步 FGLS-WLS + HC3\n7 法筛选、VIF 与诊断", C_TERRA_DEEP),
+        ("Stage 3", "高阶增量检验", "5 传统 + 10 高阶嵌套\nHC3 联合 Wald 检验\nHolm 校正与 VIF 检查", C_TERRA_DEEP),
+        ("Stage 4", "拓展建模与稳健", "4.1 分位 · 4.2 GAM/GAMLSS\n4.3 XGBoost 与 TreeSHAP\n4.4 对比 · 4.5 稳健性", C_TEAL),
+        ("Stage 5", "结论与应用", "核心驱动与解释边界\nGAMLSS 报价区间风控\nSHAP 排查与改进方向", C_CHARCOAL),
     ]
     sw, sg = 2.17, 0.31
     x0 = ML + (CW - (5 * sw + 4 * sg)) / 2.0
@@ -543,7 +552,7 @@ def build_deck():
         headers=["变量组", "包含候选变量", "量纲与含义说明"],
         rows=[
             ["传统候选（9 项）", "Age, Age_Centered_Sq, MPG, eFG%, avg_PTS / TRB / AST / STL / BLK", "年龄、场均出场时间、有效命中率及每分钟基础产出"],
-            ["高阶候选（10+2 项）", "OWS, DWS, USG%, TRB% / AST% / STL% / BLK% / TOV%, OBPM, DBPM (+Age)", "攻防胜利贡献值、球权与各项比率、百回合正负值"],
+            ["高阶候选（10+2 项）", "OWS, DWS, USG%, TRB% / AST% / STL% / BLK% / TOV%, OBPM, DBPM (+Age, Age_Centered_Sq)", "攻防胜利贡献值、球权与各项比率、百回合正负值"],
         ],
         col_widths=[2.15, 5.80, 4.14],
         aligns=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT],
@@ -551,26 +560,10 @@ def build_deck():
     )
 
     # =======================================================================
-    # P6: 章节过渡页 · 02 描述性统计
-    # =======================================================================
-    build_section_divider(
-        prs, 6, 1, "02", "第二部分 · 描述性统计分析",
-        "薪资分布特征与\n核心指标探索性分析",
-        "展示 431 名球员薪资分布的右偏双峰与集中度，梳理年龄、出场时间及基础指标相关性，为后续回归建模与异方差检验提供依据。",
-        [
-            ("P7", "样本薪资分布与洛伦兹曲线（Gini = 0.561）"),
-            ("P8", "不同年龄组薪资中位数及四分位区间"),
-            ("P9", "场均出场时间与当季薪资分布关系"),
-            ("P10", "基础指标与对数薪资的 Spearman 秩相关矩阵"),
-        ],
-        "section_q1_desc.png"
-    )
-
-    # =======================================================================
-    # P7: 描述分析（一）薪资分布与集中程度（双图饱满并排 + 无框 3 列清爽注脚）
+    # P6: 描述分析（一）薪资分布与集中程度（归入 Stage 1）
     # =======================================================================
     s5 = prs.slides.add_slide(blank)
-    top = add_chrome(s5, 7, 1, "样本薪资分布与集中程度")
+    top = add_chrome(s5, 6, 0, "样本薪资分布与集中程度")
     add_picture_exact(s5, DESC_DIR / "01_薪资分布_档位.png", ML, top + 0.04, 7.10, 4.18)
     add_picture_exact(s5, DESC_DIR / "02_洛伦兹曲线.png", ML + 7.30, top + 0.04, CW - 7.30, 4.18)
 
@@ -588,23 +581,23 @@ def build_deck():
         add_text(s5, cx, top + 4.78, cw3, 0.62, cd, size=11.2, color=C_BODY, line_spacing=1.30)
 
     # =======================================================================
-    # P8: 描述分析（二）年龄与薪资
+    # P7: 描述分析（二）年龄与薪资
     # =======================================================================
     s6 = prs.slides.add_slide(blank)
-    top = add_chrome(s6, 8, 1, "不同年龄组薪资中位数及四分位区间")
+    top = add_chrome(s6, 7, 0, "不同年龄组薪资中位数及四分位区间")
     add_picture_exact(s6, DESC_DIR / "04_年龄薪资曲线.png", ML, top + 0.14, 7.55, 5.05, align_h="left")
 
     add_margin_notes(s6, ML + 7.90, top + 0.42, CW - 7.90, [
         ("先升后降的生涯轨迹", "19–22 岁中位薪资 4.2M，23–25 岁因大批球员仍处新秀约期略降至 3.5M，26–28 岁升至 11.6M，29–31 岁达峰值 15.9M 后回落。", C_TERRA_DEEP),
-        ("高龄组两极分化明显", "35 岁以上老将四分位带极宽（P75 接近 35M，低端拿老将底薪），呈现显著群体内方差差异。", C_NAVY),
+        ("高龄组两极分化明显", "35 岁以上老将四分位带极宽（P75 约 35.8M，低端拿老将底薪），呈现显著群体内方差差异。", C_NAVY),
         ("对后续建模的启示", "年龄与薪资并非简单直线关系，后续回归需检验二次项与自然三次样条平滑效应。", C_TEAL),
     ])
 
     # =======================================================================
-    # P9: 描述分析（三）出场时间与薪资
+    # P8: 描述分析（三）出场时间与薪资
     # =======================================================================
     s7 = prs.slides.add_slide(blank)
-    top = add_chrome(s7, 9, 1, "场均出场时间与当季薪资分布关系")
+    top = add_chrome(s7, 8, 0, "场均出场时间与当季薪资分布关系")
     add_picture_exact(s7, DESC_DIR / "07_分钟薪资机会曲线.png", ML, top + 0.14, 7.55, 5.05, align_h="left")
 
     add_margin_notes(s7, ML + 7.90, top + 0.42, CW - 7.90, [
@@ -614,40 +607,40 @@ def build_deck():
     ])
 
     # =======================================================================
-    # P10: 描述分析（四）基础指标相关性矩阵
+    # P9: 描述分析（四）基础指标相关性矩阵
     # =======================================================================
     s8 = prs.slides.add_slide(blank)
-    top = add_chrome(s8, 10, 1, "基础指标与对数薪资的 Spearman 秩相关矩阵")
+    top = add_chrome(s8, 9, 0, "基础指标与对数薪资的 Spearman 秩相关矩阵")
     add_picture_exact(s8, DESC_DIR / "09_相关性矩阵.png", ML, top + 0.08, 6.40, 5.20, align_h="left")
 
     add_margin_notes(s8, ML + 6.75, top + 0.36, CW - 6.75, [
-        ("核心正相关排序", "与对数薪资秩相关最强的依次为 MPG（0.66）、总得分 PTS（0.57）、每分钟得分 avg_PTS（0.55）与年龄 Age（0.35）。", C_NAVY),
-        ("有效命中率单变量近零", "有效命中率 eFG% 与对数薪资的单变量秩相关仅为 0.02，但在后续多元控制条件下将呈现显著负向系数。", C_TERRA_DEEP),
-        ("变量间共线性前置信号", "MPG 与 avg_PTS 相关系数达 0.60，总计指标与出场时间高度叠加，因此回归建模采用每分钟产出并严格检查 VIF。", C_TEAL),
+        ("核心正相关排序", "与对数薪资秩相关最强的依次为场均分钟 MPG（0.66）、总得分 PTS（0.57）、每分钟得分 avg_PTS（0.55）与年龄 Age（0.35）。", C_NAVY),
+        ("效率与防守单项单变量偏弱", "eFG%（0.02）及每分钟篮板、盖帽、抢断与薪资单变量相关均近零；同时 eFG% 与篮板（0.31）正相关、与助攻（−0.29）负相关，内外线角色混杂下需用多元模型分离净效应。", C_TERRA_DEEP),
+        ("指标聚类与共线性预警", "总得分与场均分钟相关高达 0.85，每分钟篮板与盖帽达 0.61，MPG 与 avg_PTS 亦达 0.60；后续建模以每分钟产出替代赛季总计，并通过 VIF 检查共线性。", C_TEAL),
     ])
 
     # =======================================================================
-    # P11: 章节过渡页 · 03 线性回归与诊断（课程核心）
+    # P10: 章节过渡页 · 02 双路径线性回归（Stage 2a & 2b）
     # =======================================================================
     build_section_divider(
-        prs, 11, 2, "03", "第三部分 · 经典线性回归与诊断（课程核心）",
+        prs, 10, 1, "02", "Stage 2 · 经典线性回归与诊断（课程核心）",
         "双路径线性回归、\n异方差与多重共线性诊断",
-        "先梳理广义最小二乘、HC3 稳健标准误、VIF 与变量选择的理论基础，再在传统与高阶两条路径上依次完成估计、诊断与增量检验。",
+        "先梳理广义最小二乘、HC3 稳健标准误、VIF 与变量选择的理论基础，再在传统（Stage 2a）与高阶（Stage 2b）两条路径上依次完成估计、诊断与对比。",
         [
-            ("P12–13", "理论基础（异方差修正、VIF、筛选准则与诊断检验）"),
-            ("P14–19", "Stage 2a 传统路径建模、方程估计、系数解释与诊断"),
-            ("P20–21", "Stage 2b 高阶路径建模及两条路径样本外结果比较"),
-            ("P22", "Stage 3 高阶统计量增量信息检验与共线性分析"),
+            ("P11–12", "理论基础（异方差修正、VIF、筛选准则与诊断检验）"),
+            ("P13–15", "OLS 异方差修正、Stage 2a 变量筛选与方程估计"),
+            ("P16–18", "Stage 2a 弹性解释、残差诊断与影响点留一检验"),
+            ("P19–20", "Stage 2b 高阶路径建模及两条路径样本外结果比较"),
         ],
         "section_q2_court.png"
     )
 
     # =======================================================================
-    # P12: 理论基础（一）异方差、FGLS-WLS 与 HC3
+    # P11: 理论基础（一）异方差、FGLS-WLS 与 HC3
     # =======================================================================
     s10 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s10, 12, 2, "经典线性模型异方差问题与 FGLS-WLS、HC3 原理",
+        s10, 11, 1, "经典线性模型异方差问题与 FGLS-WLS、HC3 原理",
         "当误差项不满足同方差假设时，结合逆方差加权与稳健夹心协方差矩阵恢复估计有效性与推断可靠性。"
     )
     th1 = [
@@ -672,11 +665,11 @@ def build_deck():
         add_text(s10, rx, ry + 0.14, rw, rh - 0.18, desc, size=13.0, color=C_BODY, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.42)
 
     # =======================================================================
-    # P11: 理论基础（二）VIF、筛选准则、Cook's D 与 Wald 检验
+    # P12: 理论基础（二）VIF、筛选准则、Cook's D 与 Wald 检验
     # =======================================================================
     s11 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s11, 13, 2, "多重共线性、变量筛选准则与诊断检验原理",
+        s11, 12, 1, "多重共线性、变量筛选准则与诊断检验原理",
         "围绕共线性控制、复杂度惩罚、高影响点评估与嵌套增量检验建立规范线性建模检验体系。"
     )
     gw, gh = (CW - 0.42) / 2.0, 2.48
@@ -701,15 +694,15 @@ def build_deck():
         add_text(s11, cx + 0.28, cy + 1.42, gw - 0.56, 0.98, desc, size=11.8, color=C_BODY, line_spacing=1.34)
 
     # =======================================================================
-    # P12: REDESIGNED! 清晰两步因果结构：OLS 异方差检验 -> 箭头 -> FGLS 修正与前后对比
+    # P13: 清晰两步因果结构：OLS 异方差检验 -> FGLS 修正与前后对比
     # =======================================================================
     s12 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s12, 14, 2, "全变量 OLS 异方差检验与两步 FGLS-WLS 修正",
-        "两条路径的全变量 OLS 均在三项检验中显著拒绝同方差假设，因此引入两步逆方差加权与 HC3 稳健推断。"
+        s12, 13, 1, "全变量 OLS 异方差检验与两步 FGLS-WLS 修正",
+        "两条路径的全变量 OLS 均呈现显著递减型异方差（低拟合薪资组残差波动显著更大），据此引入两步逆方差加权与 HC3 稳健推断。"
     )
     # Step 1 (Top): Clean 3-row heteroscedasticity table ONLY (no unrelated VIF, no pink-washed rows!)
-    add_text(s12, ML, top + 0.00, CW, 0.28, "第一步  全变量 OLS 异方差检验结果（n = 431，三项检验均显著拒绝同方差）",
+    add_text(s12, ML, top + 0.00, CW, 0.28, "第一步  全变量 OLS 异方差检验结果（n = 431，三项检验均指向低薪端方差显著放大）",
              size=12.0, color=C_NAVY, bold=True)
     add_academic_table(
         s12, ML, top + 0.32, CW, 2.04,
@@ -717,7 +710,7 @@ def build_deck():
         rows=[
             ["Breusch–Pagan 检验（LM / p）", "17.36  (p = 0.0434)", "27.00  (p = 0.0077)", "误差方差与解释变量显著相关"],
             ["Spearman 秩检验（r / p）", "−0.196  (p < 0.0001)", "−0.100  (p = 0.0377)", "拟合薪资越高，残差波动越小"],
-            ["Goldfeld–Quandt 检验（F / p）", "0.50  (p < 0.0001)", "0.67  (p = 0.0046)", "低出场时间组方差约为高出场组 2 倍"],
+            ["Goldfeld–Quandt（F / 递减 p）", "0.322  (p < 0.0001)", "0.394  (p < 0.0001)", "按拟合值排序，低值组方差约为高值组 2.5–3.1 倍"],
         ],
         col_widths=[3.25, 2.65, 2.65, 3.54],
         aligns=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.LEFT],
@@ -741,30 +734,30 @@ def build_deck():
     rw12 = MR - rx12
     add_rect(s12, rx12, top + 2.90, rw12, 2.30, fill_color=C_OATMEAL)
     add_line(s12, rx12, top + 2.90, rx12 + rw12, top + 2.90, color=C_TERRA_DEEP, pt=2.2)
-    add_text(s12, rx12 + 0.28, top + 3.04, rw12 - 0.56, 0.28, "加权修正前后核心指标对比（传统路径）",
+    add_text(s12, rx12 + 0.28, top + 3.04, rw12 - 0.56, 0.28, "加权修正前后核心指标对比（传统 M1 五变量）",
              size=11.8, color=C_CHARCOAL, bold=True)
     add_bullets(s12, rx12 + 0.28, top + 3.44, rw12 - 0.56, 1.66, [
-        [("BP 检验 p 值 ", False), ("0.0434 → 0.7438", True), ("，异方差彻底消除。", False)],
+        [("BP 检验 p 值 ", False), ("0.0098 → 0.7438", True), ("（9 变量 OLS 为 0.0434 → 0.6313）。", False)],
         [("Spearman 检验 p 值 ", False), ("< 0.0001 → 0.8794", True), ("，残差波动平稳。", False)],
         [("折外 CV RMSE ", False), ("0.9585 → 0.9563", True), ("，配合 HC3 保障推断稳健。", False)],
     ], size=12.0, line_spacing=1.35, space_after=8)
 
     # =======================================================================
-    # P13: Stage 2a 七种变量筛选方法对比（居中三线表 + 无框清爽结论）
+    # P14: Stage 2a 七种变量筛选方法对比（居中三线表 + 无框清爽结论）
     # =======================================================================
     s13 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s13, 15, 2, "Stage 2a 传统候选池七种变量筛选对比",
+        s13, 14, 1, "Stage 2a 传统候选池七种变量筛选对比",
         "在固定 FGLS 权重下对比 7 种变量选择方法，并以 10×5 折交叉验证误差确定最终精简模型。"
     )
     add_academic_table(
         s13, ML, top + 0.22, CW, 3.30,
         headers=["候选模型", "入选筛选方法", "变量数 k", "加权 Adj R²", "BIC", "WLS 后 BP p", "最大 VIF", "CV RMSE"],
         rows=[
-            ["M1（最终）", "全子集 BIC · 前进法 · 双向法", "5", "0.5841", "−116.02", "0.7438", "1.55", "0.9563"],
-            ["M2", "后退法（+Age²）", "6", "0.5868", "−113.84", "0.5963", "1.57", "0.9616"],
-            ["M3", "全子集 AIC（+Age², avg_BLK）", "7", "0.5879", "−109.86", "0.7267", "1.82", "0.9611"],
-            ["M4", "加权 Adj R² · 加权 Lasso", "8", "0.5883", "−105.30", "0.7411", "1.83", "0.9629"],
+            ["M1（最终）", "全子集 BIC · 前进法 · 双向法", "5", "0.5841", "1149.60", "0.7438", "1.55", "0.9563"],
+            ["M2", "后退法（+Age²）", "6", "0.5868", "1151.78", "0.5963", "1.57", "0.9616"],
+            ["M3", "全子集 AIC（+Age², avg_BLK）", "7", "0.5879", "1155.75", "0.7267", "1.82", "0.9611"],
+            ["M4", "加权 Adj R² · 加权 Lasso", "8", "0.5883", "1160.32", "0.7411", "1.83", "0.9629"],
         ],
         col_widths=[1.42, 3.16, 1.02, 1.35, 1.24, 1.38, 1.15, 1.37],
         aligns=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER],
@@ -779,11 +772,11 @@ def build_deck():
     )
 
     # =======================================================================
-    # P14: Stage 2a 最终回归方程与参数估计（顶部居中拟合公式 + 居中系数表）
+    # P15: Stage 2a 最终回归方程与参数估计（顶部居中拟合公式 + 居中系数表）
     # =======================================================================
     s14 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s14, 16, 2, "Stage 2a 传统路径最终回归方程与参数估计",
+        s14, 15, 1, "Stage 2a 传统路径最终回归方程与参数估计",
         "五项核心解释变量在 1% 显著性水平下全部显著，折外 CV RMSE = 0.9563，CV R² = 0.4887。"
     )
     add_hero_formula(s14, top + 0.02, 1.24, "传统路径 M1 最终拟合方程（FGLS-WLS, n = 431）", "eq_fit_2a.png", C_TERRA_DEEP)
@@ -801,19 +794,19 @@ def build_deck():
         ],
         col_widths=[2.38, 1.32, 1.32, 1.25, 1.25, 2.35, 2.22],
         aligns=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER],
-        highlight_rows=[2],
+        highlight_rows=None,
         font_size=11.4, header_size=11.4
     )
     add_text(s14, ML, top + 4.94, CW, 0.30,
-             "*单单位薪资变动按 exp(β·Δx) − 1 计算，其中取值在 [0, 1] 的比例变量按 Δx = 0.10 换算。",
-             size=10.5, color=C_MUTED, align=PP_ALIGN.CENTER)
+             "*单单位薪资变动按 exp(β·Δx) − 1 计算，其中取值在 [0, 1] 的比例变量按 Δx = 0.10 换算；参数推断采用大样本 HC3 z 检验。",
+             size=10.3, color=C_MUTED, align=PP_ALIGN.CENTER)
 
     # =======================================================================
-    # P15: Stage 2a 边际弹性与 eFG% 负系数解释（60:40 横向编辑布局）
+    # P16: Stage 2a 边际弹性与 eFG% 负系数解释（60:40 横向编辑布局）
     # =======================================================================
     s15 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s15, 17, 2, "核心变量单单位薪资弹性与 eFG% 负系数解释",
+        s15, 16, 1, "核心变量单单位薪资弹性与 eFG% 负系数解释",
         "控制其余变量不变时，年龄、出场时间、每分钟得分与篮板呈显著正向关联，有效命中率呈显著负向关联。"
     )
     add_picture_exact(s15, ASSET_DIR / "slide11_m1_elasticity.png", ML, top + 0.25, 7.10, 4.65, frame=False, pad=0.0, align_h="left")
@@ -825,24 +818,24 @@ def build_deck():
     ])
 
     # =======================================================================
-    # P16: Stage 2a 残差正态性与异方差修正诊断（居中大图 + 无框干净底注）
+    # P17: Stage 2a 残差正态性与异方差修正诊断（居中大图 + 无框干净底注）
     # =======================================================================
     s16 = prs.slides.add_slide(blank)
-    top = add_chrome(s16, 18, 2, "Stage 2a 残差正态性与异方差修正诊断")
+    top = add_chrome(s16, 17, 1, "Stage 2a 残差分布与异方差修正诊断")
     add_picture_exact(s16, FIG_DIR / "2a_01_residual_diagnostics.png", ML, top + 0.02, CW, 4.35)
     add_clean_footer_note(
         s16, top + 4.48,
         "经 FGLS-WLS 加权后，BP 检验 p = 0.7438、Spearman 检验 p = 0.8794，异方差得到有效修正。\n"
-        "Q-Q 图左尾轻度偏离对应极低薪双向与短约样本，属于真实合同结构，建模过程保留全部 431 名球员不做删点。",
+        "加权残差分布直方图左尾轻度偏离对应极低薪双向与短约样本，属于真实合同结构，建模过程保留全部 431 名球员不做删点。",
         h=0.82
     )
 
     # =======================================================================
-    # P17: Stage 2a Cook's D 高影响点与留一法敏感性（保留大气上下排版）
+    # P18: Stage 2a Cook's D 高影响点与留一法敏感性（上下排版）
     # =======================================================================
     s17 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s17, 19, 2, "Stage 2a 高影响点诊断与留一法敏感性检验",
+        s17, 18, 1, "Stage 2a 高影响点诊断与留一法敏感性检验",
         "逐一剔除前 5 个 Cook's D 最大的样本后，五个变量的回归系数符号均未改变，最大相对变动不超过 9.45%。"
     )
     add_picture_exact(s17, FIG_DIR / "2a_02_influence_diagnostics.png", ML, top + 0.02, CW, 2.78)
@@ -858,16 +851,16 @@ def build_deck():
         ],
         col_widths=[3.20, 2.70, 2.70, 2.19],
         aligns=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER],
-        highlight_rows=[0, 1],
+        highlight_rows=None,
         font_size=11.4, header_size=11.4
     )
 
     # =======================================================================
-    # P18: Stage 2b 高阶路径拟合方程与参数估计（顶部居中公式 + 居中系数表）
+    # P19: Stage 2b 高阶路径拟合方程与参数估计（顶部居中公式 + 居中系数表）
     # =======================================================================
     s18 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s18, 20, 2, "Stage 2b 高阶统计量独立建模方程与参数估计",
+        s18, 19, 1, "Stage 2b 高阶统计量独立建模方程与参数估计",
         "在 12 项高阶候选变量上执行相同筛选流程，四法一致选出 4 变量模型 M1，最大 VIF 由全模型 5.78 降至 1.10。"
     )
     add_hero_formula(s18, top + 0.02, 1.24, "高阶路径 M1 最终拟合方程（FGLS-WLS + HC3, CV RMSE = 0.9901, CV R² = 0.4520）", "eq_fit_2b.png", C_NAVY)
@@ -884,19 +877,19 @@ def build_deck():
         ],
         col_widths=[2.48, 1.32, 1.32, 1.25, 1.25, 2.35, 2.12],
         aligns=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER],
-        highlight_rows=[2, 3],
+        highlight_rows=None,
         font_size=11.4, header_size=11.4
     )
-    add_text(s18, ML, top + 4.62, CW, 0.48,
-             "高阶全模型中 OBPM 的 VIF 达 5.78，经筛选剔除后折外 RMSE 由 1.0012 改善至 0.9901；STL% 负系数同样源于无球防守替补与持球核心的角色分化。",
-             size=11.6, color=C_SUB, align=PP_ALIGN.CENTER, line_spacing=1.32)
+    add_text(s18, ML, top + 4.60, CW, 0.52,
+             "高阶全模型中 OBPM 的 VIF 达 5.78，经筛选剔除后折外 RMSE 由 1.0012 改善至 0.9901；STL% 负系数同样源于无球防守替补与持球核心的角色分化，参数推断采用有限样本 HC3 t 检验。",
+             size=11.2, color=C_SUB, align=PP_ALIGN.CENTER, line_spacing=1.30)
 
     # =======================================================================
-    # P19: 传统路径与高阶路径结果比较（居中三线表 + 无框清爽结论）
+    # P20: 传统路径与高阶路径结果比较（居中三线表 + 无框清爽结论）
     # =======================================================================
     s19 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s19, 21, 2, "传统路径与高阶路径回归结果比较",
+        s19, 20, 1, "传统路径与高阶路径回归结果比较",
         "统一 10×5 折交叉验证与诊断检验表明，精简传统五变量模型在预测精度与异方差修正上均优于独立高阶模型。"
     )
     add_academic_table(
@@ -912,7 +905,7 @@ def build_deck():
         ],
         col_widths=[2.80, 2.55, 2.55, 3.39],
         aligns=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.LEFT],
-        highlight_rows=[0, 2, 4],
+        highlight_rows=None,
         font_size=11.5, header_size=11.5
     )
     add_clean_footer_note(
@@ -922,7 +915,22 @@ def build_deck():
     )
 
     # =======================================================================
-    # P20: REDESIGNED (ZERO SANDWICH!) Stage 3 增量检验：左大图 + 右表与无框结论
+    # P21: 章节过渡页 · 03 高阶增量检验（Stage 3）
+    # =======================================================================
+    build_section_divider(
+        prs, 21, 2, "03", "Stage 3 · 高阶统计量增量信息检验",
+        "高阶统计量增量检验\n与核心特征集决策",
+        "衔接传统与高阶两条线性路径，通过嵌套模型 HC3 联合 Wald 检验、Holm 多重校正、配对交叉验证与 VIF 诊断，确定后续核心特征集合。",
+        [
+            ("P22", "模型 A → 模型 C 联合 Wald 检验与 Holm 多重校正"),
+            ("P22", "10×5 折配对交叉验证样本外误差增益评估"),
+            ("P22", "合并后 VIF 共线性代价与五核心变量锁定结论"),
+        ],
+        "section_q1_desc.png"
+    )
+
+    # =======================================================================
+    # P22: Stage 3 增量检验：左大图 + 右表与无框结论
     # =======================================================================
     s20 = prs.slides.add_slide(blank)
     top = add_chrome(
@@ -938,35 +946,36 @@ def build_deck():
     add_text(s20, rx20, top + 0.14, rw20, 0.28, "嵌套模型增量检验（模型 A → 模型 C，+10 高阶）",
              size=11.2, color=C_NAVY, bold=True)
     add_academic_table(
-        s20, rx20, top + 0.48, rw20, 1.56,
+        s20, rx20, top + 0.46, rw20, 1.38,
         headers=["估计方法", "Wald χ²(10)", "联合 p", "Holm 显著", "ΔRMSE"],
         rows=[
             ["OLS + HC3", "28.04", "0.0018", "0 / 10", "−0.0130"],
-            ["WLS + HC3", "22.79", "0.0116", "0 / 10", "−0.0137"],
+            ["WLS + HC3", "22.79", "0.0116", "1 / 10*", "−0.0137"],
         ],
         col_widths=[1.26, 1.12, 0.92, 1.04, 1.00],
         aligns=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER],
-        highlight_rows=[1],
+        highlight_rows=None,
         font_size=10.8, header_size=10.8
     )
 
-    add_margin_notes(s20, rx20, top + 2.34, rw20, [
-        ("增量收益微弱且无单项显著", "多加入 10 个变量后折外 RMSE 仅降约 0.013（OLS 下 MAE 反升），经 Holm 多重校正后没有任何单个高阶变量显著（最小 p = 0.069）。", C_TERRA_DEEP),
-        ("合并导致严重多重共线性", "模型 C 中 TRB% 的 VIF 升至 284.8、avg_TRB 达 279.0、avg_PTS 达 107.3；兼顾简洁性与泛化稳定性，后续统一沿用传统五核心变量。", C_NAVY),
-    ], title_size=12.8, body_size=11.8)
+    add_margin_notes(s20, rx20, top + 2.08, rw20, [
+        ("增量收益微弱且稳健单项极少", "加入 10 项高阶指标后折外 RMSE 仅降约 0.013（OLS 下 MAE 反升）；主口径 OLS+HC3 经 Holm 校正无单项显著（最小 p = 0.069），*WLS+HC3 下仅 STL% 显著（p = 0.027）。", C_TERRA_DEEP),
+        ("合并导致严重多重共线性", "模型 C 中 TRB% 的 VIF 升至 284.8、avg_TRB 达 279.0、avg_PTS 达 107.3；兼顾简洁与泛化稳健，后续统一沿用传统五核心变量。", C_NAVY),
+    ], title_size=12.2, body_size=11.2, gap=0.18)
 
     # =======================================================================
-    # P23: 章节过渡页 · 04 模型拓展与稳健性
+    # P23: 章节过渡页 · 04 拓展建模与稳健性（Stage 4.1–4.5）
     # =======================================================================
     build_section_divider(
-        prs, 23, 3, "04", "第四部分 · 模型拓展与稳健性验证",
+        prs, 23, 3, "04", "Stage 4 · 拓展方法、模型对比与稳健性验证",
         "条件分位数、GAM/GAMLSS\n与 XGBoost-TreeSHAP",
-        "在锁定的五核心变量上依次放松分位同质性、线性均值与恒定方差假设，比较六类模型的点预测与概率区间校准，并完成四项稳健性检验。",
+        "在锁定的五核心变量上按 Stage 4.1 至 4.5 依次展开拓展建模、六类模型折外对比与四项稳健性验证。",
         [
-            ("P24–25", "分位数回归、GAM 与 GAMLSS 理论及分位数实证"),
-            ("P26–27", "GAM 光滑非线性效应与 GAMLSS 异方差尺度方程"),
-            ("P28–30", "XGBoost 与精确 TreeSHAP 原理、全局贡献及个案"),
-            ("P31–32", "六类模型统一交叉验证对比与四项稳健性检验"),
+            ("P24–25", "Stage 4.1 理论原理与五核心变量条件分位数回归"),
+            ("P26–27", "Stage 4.2 GAM 光滑非线性与 GAMLSS 异方差尺度方程"),
+            ("P28–30", "Stage 4.3 XGBoost 与精确 TreeSHAP 原理、全局及个案"),
+            ("P31", "Stage 4.4 六类模型 10×5 折交叉验证统一对比"),
+            ("P32", "Stage 4.5 四项稳健性与灵敏度检验"),
         ],
         "section_q3_court.png"
     )
@@ -1001,11 +1010,11 @@ def build_deck():
         add_text(s22, rx, ry + 0.14, rw, rh - 0.18, desc, size=13.0, color=C_BODY, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.42)
 
     # =======================================================================
-    # P23: Stage 4 条件分位数回归（63:37 横向编辑布局：左大图 + 右无框旁注）
+    # P25: Stage 4.1 条件分位数回归（63:37 横向编辑布局：左大图 + 右无框旁注）
     # =======================================================================
     s23 = prs.slides.add_slide(blank)
-    top = add_chrome(s23, 25, 3, "Stage 4 五核心变量条件分位数回归结果")
-    add_picture_exact(s23, FIG_DIR / "4_01_quantile_profiles.png", ML, top + 0.14, 7.60, 5.00, align_h="left")
+    top = add_chrome(s23, 25, 3, "Stage 4.1 五核心变量条件分位数回归结果")
+    add_picture_exact(s23, FIG_DIR / "4_1_01_quantile_profiles.png", ML, top + 0.14, 7.60, 5.00, align_h="left")
 
     add_margin_notes(s23, ML + 7.95, top + 0.42, CW - 7.95, [
         ("高薪分位点斜率呈趋缓趋势", "点估计显示 MPG（0.113 → 0.066）、avg_PTS（3.13 → 1.73）与 Age 斜率随分位升高逐渐变缓，符合顶薪工资帽封顶直觉。", C_NAVY),
@@ -1014,14 +1023,14 @@ def build_deck():
     ])
 
     # =======================================================================
-    # P24: Stage 5.1 GAM 光滑效应曲线（全宽全景图 + 下方无框 3 列要点）
+    # P26: Stage 4.2 GAM 光滑效应曲线（全宽全景图 + 下方无框 3 列要点）
     # =======================================================================
     s24 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s24, 26, 3, "Stage 5.1 GAM 与 GAMLSS 光滑非线性效应（df = 4）",
+        s24, 26, 3, "Stage 4.2 GAM 与 GAMLSS 光滑非线性效应（df = 4）",
         "引入自然三次样条后，GAM 在统一 10×5 折交叉验证中取得最低折外 RMSE（0.9431）与最高折外 R²（0.5027）。"
     )
-    add_picture_exact(s24, FIG_DIR / "5_01_gamlss_smooth_effects.png", ML, top + 0.02, CW, 3.62)
+    add_picture_exact(s24, FIG_DIR / "4_2_01_gamlss_smooth_effects.png", ML, top + 0.02, CW, 3.62)
 
     cols24 = [
         ("Age 呈显著非对称倒 U 形", "Wald χ² = 25.92，Holm p = 0.00003\n30 岁前后见顶后平缓回落", C_TERRA_DEEP),
@@ -1036,36 +1045,48 @@ def build_deck():
         add_text(s24, cx, top + 4.28, cw3, 0.90, cd, size=11.4, color=C_BODY, align=PP_ALIGN.CENTER, line_spacing=1.34)
 
     # =======================================================================
-    # P25: REDESIGNED (ZERO SANDWICH!) Stage 5.2 GAMLSS 异方差尺度方程
+    # P27: Stage 4.2 GAMLSS 异方差尺度方程与概率校准
     # =======================================================================
     s25 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s25, 27, 3, "Stage 5.2 GAMLSS 异方差尺度方程与概率校准",
-        "尺度方程定量刻画条件标准差随出场时间收缩的机制，显著提升概率区间的校准精度。"
+        s25, 27, 3, "Stage 4.2 GAMLSS 异方差尺度方程与概率校准",
+        "尺度方程定量刻画条件标准差随出场时间收缩的机制，有效改善概率区间的校准精度。"
     )
     # Left 55%: Large un-squished scale ratio chart
-    add_picture_exact(s25, FIG_DIR / "5_02_gamlss_scale_ratio.png", ML, top + 0.14, 6.65, 4.95, align_h="left")
+    add_picture_exact(s25, FIG_DIR / "4_2_02_gamlss_scale_ratio.png", ML, top + 0.14, 6.65, 4.95, align_h="left")
 
-    # Right 45%: Top clean GAMLSS fitted scale equation + Bottom frameless 2-point explanation
+    # Right 45%: Top dual-equation formula card (GAMLSS + GAMLSS-Score) + Bottom frameless 2-point notes
     rx25 = ML + 6.95
     rw25 = MR - rx25
-    add_rect(s25, rx25, top + 0.14, rw25, 1.38, fill_color=C_OATMEAL)
-    add_line(s25, rx25, top + 0.14, rx25 + rw25, top + 0.14, color=C_TEAL, pt=2.2)
-    add_text(s25, rx25, top + 0.24, rw25, 0.26, "GAMLSS 对数标准差拟合方程（标准化协变量）",
-             size=10.8, color=C_TEAL, bold=True, align=PP_ALIGN.CENTER)
-    add_formula_centered(s25, "eq_fit_gamlss.png", rx25 + 0.16, top + 0.56, rw25 - 0.32, 0.80)
+    add_rect(s25, rx25, top + 0.06, rw25, 2.16, fill_color=C_OATMEAL)
+    add_line(s25, rx25, top + 0.06, rx25 + rw25, top + 0.06, color=C_TEAL, pt=2.2)
 
-    add_margin_notes(s25, rx25, top + 1.84, rw25, [
-        ("主力出场越长，薪资波动越小", "MPG 尺度系数 −0.2043（p = 0.0016），每增 1 个标准差残差标准差收缩 18.5%（尺度比 0.815）；边缘替补混杂底薪、双向与旧约致离散度显著放大。", C_TERRA_DEEP),
-        ("概率区间校准达到全场最优", "GAMLSS-Score 取得最低折外 NLL（1.3162），90% 预测区间实际覆盖率 90.58%（最贴近名义 90%），且宽度比 OLS 压缩 6.2%。", C_NAVY),
-    ], title_size=12.8, body_size=11.8)
+    add_text(s25, rx25 + 0.16, top + 0.14, rw25 - 0.32, 0.24,
+             "GAMLSS 对数标准差拟合方程（标准化 Age 与 MPG）",
+             size=10.2, color=C_TEAL, bold=True, align=PP_ALIGN.CENTER)
+    add_formula_centered(s25, "eq_fit_gamlss.png", rx25 + 0.14, top + 0.38, rw25 - 0.28, 0.54)
+
+    add_line(s25, rx25 + 0.28, top + 0.98, rx25 + rw25 - 0.28, top + 0.98, color=C_HAIRLINE, pt=0.8)
+
+    add_text(s25, rx25 + 0.16, top + 1.06, rw25 - 0.32, 0.24,
+             "GAMLSS-Score 对数标准差拟合方程（9 变量 OLS 拟合分数）",
+             size=10.2, color=C_TERRA_DEEP, bold=True, align=PP_ALIGN.CENTER)
+    add_formula_centered(s25, "eq_fit_gamlss_score.png", rx25 + 0.14, top + 1.30, rw25 - 0.28, 0.54)
+    add_text(s25, rx25 + 0.14, top + 1.86, rw25 - 0.28, 0.28,
+             "标准化 9 变量 OLS 拟合分数驱动，γ₁ = −0.3387（p < 0.0001，尺度比 0.713）",
+             size=8.9, color=C_MUTED, align=PP_ALIGN.CENTER)
+
+    add_margin_notes(s25, rx25, top + 2.38, rw25, [
+        ("GAMLSS 揭示主力出场压缩波动", "MPG 尺度系数 −0.2043（p = 0.0016），每增 1 SD 残差标准差收缩 18.5%（尺度比 0.815），边缘替补离散度更大。", C_TEAL),
+        ("GAMLSS-Score 融合九变量达最优校准", "以九变量拟合分数驱动尺度后，折外 NLL 降至全场最低 1.3162，90% 覆盖率 90.58%，区间宽度比 OLS 压缩 6.0%。", C_TERRA_DEEP),
+    ], title_size=12.0, body_size=11.0, gap=0.18)
 
     # =======================================================================
-    # P26: 理论基础（四）XGBoost 与 TreeSHAP
+    # P28: Stage 4.3 理论基础（四）XGBoost 与 TreeSHAP
     # =======================================================================
     s26 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s26, 28, 3, "XGBoost 梯度提升树与精确 TreeSHAP 归因原理",
+        s26, 28, 3, "Stage 4.3 XGBoost 梯度提升树与精确 TreeSHAP 归因原理",
         "在相同五核心变量上补充浅层树模型捕捉低阶特征交互，并借助精确 TreeSHAP 实现全局与个案可解释拆解。"
     )
     cw2 = (CW - 0.48) / 2.0
@@ -1094,14 +1115,14 @@ def build_deck():
     ], size=12.8, line_spacing=1.40, space_after=12, bullet_color=C_TERRA_DEEP)
 
     # =======================================================================
-    # P27: Stage 5.3 TreeSHAP 全局特征贡献（全宽全景图 + 无框底注）
+    # P29: Stage 4.3 TreeSHAP 全局特征贡献（全宽全景图 + 无框底注）
     # =======================================================================
     s27 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s27, 29, 3, "Stage 5.3 精确 TreeSHAP 全局特征贡献与交互强度",
+        s27, 29, 3, "Stage 4.3 精确 TreeSHAP 全局特征贡献",
         "浅层 XGBoost（折外 RMSE = 0.9493, R² = 0.4962）的全局特征贡献排序与线性基准高度一致。"
     )
-    add_picture_exact(s27, FIG_DIR / "5_05_shap_global_importance.png", ML, top + 0.04, CW, 4.10)
+    add_picture_exact(s27, FIG_DIR / "4_3_01_shap_global_importance.png", ML, top + 0.04, CW, 4.10)
     add_clean_footer_note(
         s27, top + 4.34,
         "平均绝对 SHAP 贡献依次为 MPG 42.6%、Age 24.6%、avg_PTS 21.7%、avg_TRB 7.3% 与 eFG% 3.8%（前三项合计 88.9%）。\n"
@@ -1110,14 +1131,14 @@ def build_deck():
     )
 
     # =======================================================================
-    # P28: Stage 5.3 TreeSHAP 个案瀑布图（全宽全景图 + 无框 3 列案例说明）
+    # P30: Stage 4.3 TreeSHAP 个案瀑布图（全宽全景图 + 无框 3 列案例说明）
     # =======================================================================
     s28 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s28, 30, 3, "Stage 5.3 三名代表性球员的 TreeSHAP 局部归因瀑布图",
+        s28, 30, 3, "Stage 4.3 三名代表性球员的 TreeSHAP 局部归因瀑布图",
         "以联盟均值基准（约 6.40）为起点逐项累加特征贡献，直观揭示合同定价吻合、旧约溢价与双向低薪来源。"
     )
-    add_picture_exact(s28, FIG_DIR / "5_08_shap_waterfalls.png", ML, top + 0.02, CW, 3.68)
+    add_picture_exact(s28, FIG_DIR / "4_3_04_shap_waterfalls.png", ML, top + 0.02, CW, 3.68)
 
     cases28 = [
         ("Jalen Pickett（贴合预测）", "预测 5.401  ·  实际 5.403（残差 +0.0021）\n出场时间与年龄贡献准确对应当前轮换薪资", C_TEAL),
@@ -1132,17 +1153,17 @@ def build_deck():
         add_text(s28, cx, top + 4.30, cw3, 0.90, cd, size=11.0, color=C_BODY, align=PP_ALIGN.CENTER, line_spacing=1.34)
 
     # =======================================================================
-    # P29: 六类模型统一 10×5 折交叉验证对比（上方全景条图 + 下方三线总表）
+    # P31: Stage 4.4 六类模型统一 10×5 折交叉验证对比（上方全景条图 + 下方三线总表）
     # =======================================================================
     s29 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s29, 31, 3, "六类模型 10×5 折交叉验证折外表现对比",
-        "引入非线性或树结构后四类拓展模型精度均高于线性基准，GAM 点预测最优，GAMLSS-Score 概率区间校准最优。"
+        s29, 31, 3, "Stage 4.4 六类模型 10×5 折交叉验证折外表现对比",
+        "引入非线性或树结构后四类拓展模型点预测精度均高于线性基准，GAM 点预测最优，GAMLSS-Score 概率区间校准最优。"
     )
-    add_picture_exact(s29, FIG_DIR / "5_04_six_model_comparison.png", ML, top + 0.00, CW, 2.28)
+    add_picture_exact(s29, FIG_DIR / "4_4_01_six_model_comparison.png", ML, top + 0.00, CW, 2.14)
 
     add_academic_table(
-        s29, ML, top + 2.42, CW, 2.84,
+        s29, ML, top + 2.24, CW, 2.72,
         headers=["模型", "折外 RMSE", "折外 MAE", "折外 R²", "折外 NLL", "90% 区间覆盖率", "90% 区间宽度"],
         rows=[
             ["GAM（自然三次样条）", "0.9431", "0.6784", "0.5027", "1.3713", "92.41%", "2.975"],
@@ -1155,31 +1176,34 @@ def build_deck():
         col_widths=[2.78, 1.48, 1.48, 1.48, 1.48, 1.85, 1.54],
         aligns=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER],
         highlight_rows=[0, 2],
-        font_size=11.2, header_size=11.2
+        font_size=11.0, header_size=11.0
     )
+    add_text(s29, ML, top + 5.02, CW, 0.28,
+             "*六类模型均值结构均基于五核心变量，GAMLSS-Score 与 FGLS-WLS 在尺度或方差子模型中另引入 9 变量辅助信息；XGBoost 不计算 NLL 与区间。",
+             size=9.8, color=C_MUTED, align=PP_ALIGN.CENTER)
 
     # =======================================================================
-    # P30: Stage 6 四项稳健性检验（58:42 横向编辑布局：左四合一图 + 右无框 4 条要点）
+    # P32: Stage 4.5 四项稳健性检验（58:42 横向编辑布局：左四合一图 + 右无框 4 条要点）
     # =======================================================================
     s30 = prs.slides.add_slide(blank)
     top = add_chrome(
-        s30, 32, 3, "Stage 6 四项稳健性与灵敏度检验",
+        s30, 32, 3, "Stage 4.5 四项稳健性与灵敏度检验",
         "围绕极端低薪样本、年龄平方项设定、样条自由度与树深四项维度验证核心结论的稳定性。"
     )
-    add_picture_exact(s30, FIG_DIR / "6_01_robustness_summary.png", ML, top + 0.08, 6.95, 5.10, align_h="left")
+    add_picture_exact(s30, FIG_DIR / "4_5_01_robustness_summary.png", ML, top + 0.08, 6.95, 5.10, align_h="left")
 
-    add_margin_notes(s30, ML + 7.28, top + 0.08, CW - 7.28, [
-        ("6.1 极端薪资截尾（2.5% / 97.5%）", "截尾后 GAM（0.9481）与 GAMLSS 仍居前二，排序稳定；XGBoost 略敏感（+0.0116）。", C_TEAL),
-        ("6.2 线性模型加入 Age² 对比", "OLS 与 WLS 加平方项后折外 RMSE 均恶化（WLS 0.9563 → 0.9616），证实样条必要。", C_TERRA_DEEP),
-        ("6.3 样条自由度（df = 2 至 5）", "df = 4 在点预测与校准（NLL = 1.3542）间最均衡，df = 5 出现轻度过拟合。", C_NAVY),
-        ("6.4 XGBoost 树深（d = 1 至 3）", "depth = 2 折外误差最低（0.9493），三种深度下 SHAP 排序一致（ρ = 1.000）。", C_CHARCOAL),
-    ], title_size=11.8, body_size=11.0, gap=0.14)
+    add_margin_notes(s30, ML + 7.28, top + 0.02, CW - 7.28, [
+        ("(a) 极端薪资截尾（仅训练集 2.5% / 97.5%）", "训练集截尾后，GAM（0.9481）与 GAMLSS 系列（Score 0.9488、GAMLSS 0.9490）稳居前三；XGBoost 略敏感（+0.0116）。", C_TEAL),
+        ("(b) 线性模型加入 Age² 对比", "OLS 与 WLS 加平方项后折外 RMSE 均恶化（WLS 0.9563 → 0.9616），证实样条必要。", C_TERRA_DEEP),
+        ("(c) 样条自由度（df = 2 至 5）", "df = 4 在点预测与校准间最均衡（NLL = 1.3542），df = 5 收益近乎见顶且 NLL 升至 1.3653。", C_NAVY),
+        ("(d) XGBoost 树深（d = 1 至 3）", "depth = 2 折外误差最低（0.9493），三种深度下 SHAP 排序一致（ρ = 1.000）。", C_CHARCOAL),
+    ], title_size=11.8, body_size=11.0, gap=0.10)
 
     # =======================================================================
-    # P33: 章节过渡页 · 05 结论与应用
+    # P33: 章节过渡页 · 05 结论与应用（Stage 5）
     # =======================================================================
     build_section_divider(
-        prs, 33, 4, "05", "第五部分 · 结论、应用与改进",
+        prs, 33, 4, "05", "Stage 5 · 结论、应用与改进",
         "主要结论、模型应用\n与后续改进方向",
         "总结各阶段回归与拓展建模的核心发现，阐明单季横截面数据的解释边界，并给出面向球队管理层的实际应用与改进思路。",
         [
@@ -1203,7 +1227,7 @@ def build_deck():
     add_line(s31, ML + 0.32, top + 0.82, ML + cw2 - 0.32, top + 0.82, color=C_HAIRLINE, pt=0.8)
     add_bullets(s31, ML + 0.32, top + 1.04, cw2 - 0.64, 4.00, [
         "MPG、Age 与 avg_PTS 是与薪资关联最强的核心变量，合计贡献近九成 TreeSHAP 解释量；eFG% 负系数反映低球权蓝领与持球核心的角色差异。",
-        "传统五变量模型的折外精度高于独立高阶模型；并入 10 项高阶指标后无一单项通过 Holm 校正，RMSE 仅降 0.013 且伴随严重多重共线性。",
+        "传统五变量模型的折外精度高于独立高阶模型；并入 10 项高阶指标后在主口径 OLS 下无单项通过 Holm 校正（WLS 下仅 STL% 显著），RMSE 仅降 0.013 且伴随严重多重共线性。",
         "年龄呈显著非对称倒 U 形，出场时间越长条件残差波动越小；GAM 与 GAMLSS-Score 分获点预测与区间校准最优。",
         "从 FGLS-WLS 消除异方差、留一法到四项稳健性检验，核心结论保持稳定。",
     ], size=12.4, line_spacing=1.36, space_after=11)
@@ -1234,7 +1258,7 @@ def build_deck():
     add_text(s32, ML + 0.32, top + 0.38, cw2 - 0.64, 0.36, "实际业务应用", size=16.5, color=C_CHARCOAL, bold=True)
     add_line(s32, ML + 0.32, top + 0.82, ML + cw2 - 0.32, top + 0.82, color=C_HAIRLINE, pt=0.8)
     add_bullets(s32, ML + 0.32, top + 1.12, cw2 - 0.64, 3.80, [
-        [("自由市场报价参考与风控", True), ("。GAMLSS-Score 不仅给出预期薪资，还能结合球员 MPG 与 Age 输出校准良好的 90% 预测区间；面对残差方差较大的边缘轮换球员，管理层可参考区间上下限谨慎报价以降低溢价风险。", False)],
+        [("自由市场报价参考与风控", True), ("。GAMLSS 与 GAMLSS-Score 不仅给出预期薪资，还能结合球员出场时间、年龄或九变量拟合分数输出校准良好的 90% 预测区间；面对残差方差较大的边缘轮换球员，管理层可参考区间上下限谨慎报价以降低溢价风险。", False)],
         [("合同性价比筛查与风险排查", True), ("。结合模型残差与 TreeSHAP 个案瀑布图，可直观识别薪资偏高或偏低的具体指标来源，辅助球队在交易市场寻找低薪高产补强人选，或排查队内表现低于预期的风险合约。", False)],
     ], size=13.0, line_spacing=1.45, space_after=22, bullet_color=C_TEAL)
 
@@ -1250,7 +1274,7 @@ def build_deck():
     ], size=13.0, line_spacing=1.42, space_after=16, bullet_color=C_NAVY)
 
     # =======================================================================
-    # P33: 致谢页
+    # P36: 致谢页
     # =======================================================================
     s33 = prs.slides.add_slide(blank)
     set_slide_bg(s33, C_CHARCOAL)
@@ -1287,6 +1311,14 @@ def build_deck():
     assert not q_hits, f"Found question marks: {q_hits}"
     assert not colon_hits, f"Found colons: {colon_hits}"
     assert not word_hits, f"Found forbidden clichés: {word_hits}"
+
+    # Clear default library metadata for formal submission
+    cp = prs.core_properties
+    cp.title = "2025–26 赛季 NBA 球员薪资回归分析"
+    cp.subject = "回归分析期末大作业"
+    cp.author = ""
+    cp.comments = ""
+    cp.last_modified_by = ""
 
     prs.save(str(OUT_PPTX))
     print(f"Successfully built refined {len(prs.slides)}-slide PPTX at: {OUT_PPTX}")

@@ -1,4 +1,4 @@
-"""Stage 5.3–5.4：XGBoost 折外预测与原生精确 TreeSHAP 归因分析。
+"""Stage 4.3–4.4：XGBoost 折外预测、原生精确 TreeSHAP 归因与六模型统一对比。
 
 直接使用 XGBoost 内置的精确 TreeSHAP（pred_contribs / pred_interactions），
 不依赖外部 shap 包，且严格验证 SHAP 加法分解与交互张量行和恒等式。

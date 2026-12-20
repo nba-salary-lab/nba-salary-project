@@ -81,7 +81,7 @@
 \noindent\colorbox{boxbg}{%
   \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
     \vspace{0.25em}
-    {\small\textbf{\color{navy}摘要：}本报告利用 2025--26 赛季 431 名 NBA 球员的常规赛技术统计与当季薪资数据，以对数薪资 $\logsal = \ln(\text{美元薪资}/10{,}000)$ 为因变量，依次完成了数据清洗、描述性统计、传统与高阶双路径线性回归、高阶指标增量检验、条件分位数回归、GAM/GAMLSS 建模、XGBoost 与 TreeSHAP 分析及稳健性检验，并在 10 次重复 5 折交叉验证下比较了各模型的样本外预测效果。分析发现：样本薪资明显右偏且高度集中（均值 11.96M、中位数 6.02M、基尼系数 0.561）；传统统计量筛出的五变量模型（\texttt{Age}、\efg{}、\avgpts{}、\avgtrb{}、\mpg{}）折外误差（$\text{RMSE}=0.9563, R^2=0.4887$）低于高阶指标独立模型（$\text{RMSE}=0.9901, R^2=0.4520$）；在五变量基础上加入 10 项高阶指标后，联合 Wald 检验虽然显著，但经 Holm 校正后没有单个高阶指标显著，折外 RMSE 仅下降约 0.013。在非线性与分布拓展中，GAM 取得最低折外 RMSE（0.9431，$R^2=0.5027$），GAMLSS 取得最低 MAE（0.6779），GAMLSS-Score 的概率区间校准最优（$\text{NLL}=1.3162$，90\% 区间覆盖率 90.58\%），且结果证实年龄存在明显非线性、场均时间越长薪资残差波动越小。TreeSHAP 表明对薪资预测贡献最大的变量依次是 \mpg{}（42.6\%）、\texttt{Age}（24.6\%）和 \avgpts{}（21.7\%）。各模型折外 $R^2$ 均在 0.50 左右，说明当季表现大致能解释一半的薪资对数变异，其余部分主要受合同签约年份滞后和劳资协议条款影响。}\\[0.2em]
+    {\small\textbf{\color{navy}摘要：}本报告利用 2025--26 赛季 431 名 NBA 球员的常规赛技术统计与当季薪资数据，以对数薪资 $\logsal = \ln(\text{美元薪资}/10{,}000)$ 为因变量，依次完成了数据清洗、描述性统计、传统与高阶双路径线性回归、高阶指标增量检验、条件分位数回归、GAM/GAMLSS 建模、XGBoost 与 TreeSHAP 分析及稳健性检验，并在 10 次重复 5 折交叉验证下比较了各模型的样本外预测效果。分析发现：样本薪资明显右偏且高度集中（均值 11.96M、中位数 6.02M、基尼系数 0.561）；传统统计量筛出的五变量模型（\texttt{Age}、\efg{}、\avgpts{}、\avgtrb{}、\mpg{}）折外误差（$\text{RMSE}=0.9563, R^2=0.4887$）低于高阶指标独立模型（$\text{RMSE}=0.9901, R^2=0.4520$）；在五变量基础上加入 10 项高阶指标后，联合 Wald 检验虽然显著，但在主口径 OLS+HC3 下经 Holm 校正后没有单个高阶指标显著（FGLS-WLS+HC3 下仅 \texttt{STL\%} 一项显著），折外 RMSE 仅下降约 0.013。在非线性与分布拓展中，GAM 取得最低折外 RMSE（0.9431，$R^2=0.5027$），GAMLSS 取得最低 MAE（0.6779），GAMLSS-Score 的概率区间校准最优（$\text{NLL}=1.3162$，90\% 区间覆盖率 90.58\%），且结果证实年龄存在明显非线性、场均时间越长薪资残差波动越小。TreeSHAP 表明对薪资预测贡献最大的变量依次是 \mpg{}（42.6\%）、\texttt{Age}（24.6\%）和 \avgpts{}（21.7\%）。各模型折外 $R^2$ 均在 0.50 左右，说明当季表现大致能解释一半的薪资对数变异，其余部分主要受合同签约年份滞后和劳资协议条款影响。}\\[0.2em]
     {\small\textbf{\color{navy}关键词：}NBA 薪资；FGLS-WLS；变量选择；分位数回归；GAM/GAMLSS；XGBoost；TreeSHAP}
     \vspace{0.25em}
   }%
@@ -99,7 +99,7 @@ NBA 是全球商业化程度最高的职业篮球联赛，球员薪资动辄数�
 从数据分析的角度看，NBA 公开数据完整、指标维度丰富（既包含得分、篮板、出场时间等传统基础统计，也包含球权使用率、胜利贡献值、正负值等高阶进阶指标），非常适合用来做回归分析。一方面，可以通过模型了解哪些场上指标对薪资影响最大、高阶数据相比基础数据能带来多少额外信息，为球队估值和合同评估提供参考；另一方面，由于薪资分布严重右偏且存在明显的异方差和非线性特征，这份数据也适合用来系统检验传统线性回归、加权最小二乘、分位数回归、半参数模型以及树模型的实际效果。
 
 \subsection{分析思路与整体流程}
-本文的分析按五个步骤推进，流程如图~\ref{fig:overview} 所示。先对原始数据进行清洗合并并做描述性统计；接着分别基于传统指标和高阶指标独立建立线性回归模型，完成异方差修正、变量筛选与交叉验证；再通过增量检验判断高阶指标是否并入主模型；随后在确定的核心变量上，依次采用条件分位数回归、GAM/GAMLSS 和 XGBoost--SHAP 考察分位差异、非线性、异方差及特征交互；最后完成四项稳健性检验。为保证公平对比，所有模型均采用统一的 10 次重复 5 折交叉验证评估样本外误差。
+本文的分析沿 Stage 1 至 Stage 5 五个阶段推进，流程如图~\ref{fig:overview} 所示。先对原始数据进行清洗合并并做描述性统计（Stage 1）；接着分别基于传统指标和高阶指标独立建立线性回归模型，完成异方差修正、变量筛选与交叉验证（Stage 2a 与 2b）；再通过增量检验判断高阶指标是否并入主模型（Stage 3）；随后在确定的核心变量上进入拓展建模与稳健性阶段（Stage 4），依次开展条件分位数回归（Stage 4.1）、GAM/GAMLSS 建模（Stage 4.2）、XGBoost--TreeSHAP 分析（Stage 4.3）、六类模型统一对比（Stage 4.4）及四项稳健性检验（Stage 4.5）；最后汇总主要结论、模型应用与改进方向（Stage 5）。为保证公平对比，所有模型均采用统一的 10 次重复 5 折交叉验证评估样本外误差。
 
 \begin{figure}[H]
   \centering
@@ -141,7 +141,7 @@ NBA 是全球商业化程度最高的职业篮球联赛，球员薪资动辄数�
         & \texttt{Age}, \texttt{Age\_Centered\_Sq} & 岁, 岁$^2$ & 球员年龄及中心化平方项 $(\text{Age}-\overline{\text{Age}})^2$ \\
         & \mpg{} & 分钟/场 & 场均出场时间（$\text{MP}/\text{G}$），反映球队轮换地位 \\
         & \efg{} & 比例 $[0,1]$ & 有效命中率，将三分球折算为 1.5 倍两分球 \\
-        & \avgpts{}, \avgtrb{}, \texttt{avg\_AST/STL/BLK} & 次/分钟 & 每分钟得分、篮板、助攻、抢断、盖帽 \\
+        & \avgpts{}, \avgtrb{}, \texttt{avg\_AST/STL/BLK} & 分或次/分钟 & 每分钟得分、篮板、助攻、抢断、盖帽 \\
       \midrule
       \multirow{3}{*}{高阶候选（10 项）}
         & \texttt{OWS}, \texttt{DWS} & 胜场数 & 进攻胜利贡献值、防守胜利贡献值 \\
@@ -188,7 +188,7 @@ NBA 是全球商业化程度最高的职业篮球联赛，球员薪资动辄数�
 \end{table}
 
 \subsection{图形分析}
-描述阶段一共绘制了 15 张探索图，正文选取与回归建模关系最直接的 4 张图展示（顶薪天梯、位置蜂群、效率--产量象限、重复底薪档位、奖项对比、年龄$\times$位置热力图等其余 11 张图整理在附录~\ref{app:desc}）。
+描述阶段一共绘制了 15 张探索图，正文选取与回归建模关系最直接的 4 张图展示（数据清洗流程图见附录~\ref{app:data}，顶薪天梯、位置蜂群、效率--产量象限、重复底薪档位、奖项对比、年龄$\times$位置热力图等其余 10 张图整理在附录~\ref{app:desc}）。
 
 \begin{figure}[H]
   \centering
@@ -228,7 +228,7 @@ NBA 是全球商业化程度最高的职业篮球联赛，球员薪资动辄数�
 
 从图~\ref{fig:desc_group1} 可以看出，薪资分布并非单峰正态，在 2.45M 附近有一个很高的尖峰（对应 CBA 最低薪和新秀底薪档），50M 以上又有一个顶薪小峰。洛伦兹曲线的基尼系数为 0.561，薪资排名前 10\% 的球员拿走了 37.6\% 的总薪资，前 20\% 拿走了 59.8\%。这种低端大量聚集、高端跨度极大的结构，说明线性回归很可能会遇到异方差和左偏残差，后续必须做异方差检验与加权修正。
 
-从图~\ref{fig:desc_age} 来看，薪资中位数随年龄呈先升后降的形态：19--22 岁为 4.2M，23--25 岁略降至 3.5M（不少球员仍处新秀合同期），26--28 岁升至 11.6M，29--31 岁达到峰值 15.9M，之后回落到 32--34 岁的 10.2M 和 35 岁以上的 8.8M。同时 35 岁以上老将的四分位带很宽（P75 接近 35M），老将中既有底薪也有顶薪。这说明年龄和薪资之间不是简单的直线关系。
+从图~\ref{fig:desc_age} 来看，薪资中位数随年龄呈先升后降的形态：19--22 岁为 4.2M，23--25 岁略降至 3.5M（不少球员仍处新秀合同期），26--28 岁升至 11.6M，29--31 岁达到峰值 15.9M，之后回落到 32--34 岁的 10.2M 和 35 岁以上的 8.8M。同时 35 岁以上老将的四分位带很宽（P75 接近 35.8M），老将中既有底薪也有顶薪。这说明年龄和薪资之间不是简单的直线关系。
 
 图~\ref{fig:desc_corr} 展示了基础指标与 \logsal{} 的 Spearman 秩相关。相关性最高的是 \mpg{}（0.66），其次是总得分 \texttt{PTS}（0.57）、每分钟得分 \avgpts{}（0.55）和年龄 \texttt{Age}（0.35）；而有效命中率 \efg{} 与薪资的秩相关只有 0.02。此外，\mpg{} 与 \avgpts{} 的相关系数达到 0.60，说明后续多变量回归中需要检查共线性（VIF）。
 
@@ -272,12 +272,12 @@ NBA 是全球商业化程度最高的职业篮球联赛，球员薪资动辄数�
     \end{tabular}
     \begin{tablenotes}[flushleft]
       \footnotesize
-      \item 注：单单位薪资变动按 $\exp(\hat{\beta}\cdot\Delta x)-1$ 计算；对取值在 $[0,1]$ 的 \efg{}、\avgpts{}、\avgtrb{} 按 $\Delta x = 0.10$ 换算。
+      \item 注：单单位薪资变动按 $\exp(\hat{\beta}\cdot\Delta x)-1$ 计算；其中取值在 $[0,1]$ 的比例变量（\efg{}、\avgpts{}、\avgtrb{}）按 $\Delta x = 0.10$ 换算。传统路径 M1 采用大样本 HC3 $z$ 检验，高阶路径 M1 采用有限样本 HC3 $t$ 检验。
     \end{tablenotes}
   \end{threeparttable}
 \end{table}
 
-从表~\ref{tab:linear_m1} 可以看出，传统路径中全子集 BIC、前进法与双向法一致选出了五变量模型 M1（\texttt{Age}、\efg{}、\avgpts{}、\avgtrb{}、\mpg{}），其折外 RMSE 为 0.9563、$R^2$ 为 0.4887，优于其余 6--8 个变量的候选模型，也高于高阶路径选出的四变量模型（\texttt{DWS}、\texttt{STL\%}、\texttt{USG\%}、\texttt{Age}，折外 RMSE $= 0.9901$，$R^2 = 0.4520$）。经 FGLS 加权后，传统 M1 的异方差得到修正（BP 检验 $p = 0.7438$），最大 VIF 仅为 1.55，逐一剔除前 5 个 Cook's $D$ 最大的球员后，所有变量系数符号均未改变，最大相对变化不超过 9.4\%。
+从表~\ref{tab:linear_m1} 可以看出，传统路径中全子集 BIC、前进法与双向法一致选出了五变量模型 M1（\texttt{Age}、\efg{}、\avgpts{}、\avgtrb{}、\mpg{}），其折外 RMSE 为 0.9563、$R^2$ 为 0.4887，优于其余 6--8 个变量的候选模型，也高于高阶路径选出的四变量模型（\texttt{DWS}、\texttt{STL\%}、\texttt{USG\%}、\texttt{Age}，折外 RMSE $= 0.9901$，$R^2 = 0.4520$）。经 FGLS 加权后，传统 M1 的异方差得到修正（BP 检验 $p = 0.7438$），最大 VIF 仅为 1.55，逐一剔除前 5 个 Cook's $D$ 最大的球员后，所有变量系数符号均未改变，最大相对变化不超过 9.45\%。
 
 在系数解释上，控制其他变量不变时，\texttt{Age} 每增加 1 岁对应薪资约上升 8.09\%，\mpg{} 每增加 1 分钟对应薪资约上升 8.39\%，每分钟得分和篮板也均呈显著正向关联。值得注意的是，\efg{} 的回归系数显著为负（$-2.0835, p=0.0042$）。结合篮球实际来看，在固定出场时间和每分钟得分的条件下，有效命中率很高的球员通常是球权很少、主要在篮下吃饼终结的替补蓝领内线，而拿着高薪的持球核心需要承担大量高难度单打和外线投射，命中率反而偏低，因此出现了条件系数为负的现象。高阶路径中 \texttt{STL\%} 系数为负也是类似的原因。
 
@@ -296,7 +296,7 @@ NBA 是全球商业化程度最高的职业篮球联赛，球员薪资动辄数�
       \textbf{估计方法} & \textbf{$\Delta R^2$} & \textbf{偏 $R^2$} & \textbf{Wald $\chi^2$(10)} & \textbf{联合 $p$} & \textbf{Holm 显著单项} & \textbf{CV $\Delta$RMSE} & \textbf{CV $\Delta$MAE} \\
       \midrule
       OLS + HC3 & $+0.0393$ & $0.0789$ & $28.04$ & $0.0018$ & $0/10$（均 $>0.05$） & $-0.0130$（10/10 胜） & $+0.0019$（2/10 胜） \\
-      FGLS-WLS + HC3 & $+0.0244$ & $0.0593$ & $22.79$ & $0.0116$ & $0/10$（均 $>0.05$） & $-0.0137$（10/10 胜） & $-0.0025$（8/10 胜） \\
+      FGLS-WLS + HC3 & $+0.0244$ & $0.0593$ & $22.79$ & $0.0116$ & $1/10$（\texttt{STL\%}, $p=0.027$） & $-0.0137$（10/10 胜） & $-0.0025$（8/10 胜） \\
       \bottomrule
     \end{tabular}
     \begin{tablenotes}[flushleft]
@@ -306,9 +306,9 @@ NBA 是全球商业化程度最高的职业篮球联赛，球员薪资动辄数�
   \end{threeparttable}
 \end{table}
 
-从表~\ref{tab:incr} 可以看到，联合 Wald 检验在 5\% 水平下显著（OLS $p=0.0018$，WLS $p=0.0116$），说明 10 项高阶指标合在一起确实包含一点额外信息。但是，多加入 10 个变量后，折外 RMSE 仅下降 0.013 左右，OLS 下的 MAE 反而略微上升；并且经 Holm 校正后，10 个高阶变量里没有任何一项单独显著（最小校正 $p$ 值为 0.069）。综合考虑模型简洁性与泛化稳定性，后续阶段均沿用传统五核心变量。
+从表~\ref{tab:incr} 可以看到，联合 Wald 检验在 5\% 水平下显著（OLS $p=0.0018$，WLS $p=0.0116$），说明 10 项高阶指标合在一起确实包含一点额外信息。但是，多加入 10 个变量后，折外 RMSE 仅下降 0.013 左右，OLS 下的 MAE 反而略微上升；并且经 Holm 校正后，主口径 OLS+HC3 下没有任何单项高阶变量显著（最小校正 $p=0.069$），FGLS-WLS+HC3 下也仅有 \texttt{STL\%} 一项显著（校正 $p=0.027$），且合并模型 VIF 飙升至 280 以上。综合考虑模型简洁性与泛化稳定性，后续阶段均沿用传统五核心变量。
 
-\subsection{条件分位数回归（Stage 4）}
+\subsection{条件分位数回归（Stage 4.1）}
 与 OLS 最小化平方误差以估计条件均值不同，条件分位数回归在指定分位点 $\tau \in (0,1)$ 上通过最小化非对称绝对损失函数直接估计条件分位数 $Q_\tau(y \mid \mathbf{x}) = \mathbf{x}^\top \boldsymbol{\beta}(\tau)$：
 \begin{equation*}
   \hat{\boldsymbol{\beta}}(\tau) = \arg\min_{\boldsymbol{\beta}} \sum_{i=1}^n \rho_\tau\!\left(y_i - \mathbf{x}_i^\top \boldsymbol{\beta}\right), \qquad \rho_\tau(u) = u\bigl(\tau - \mathbb{I}(u < 0)\bigr).
@@ -317,25 +317,55 @@ NBA 是全球商业化程度最高的职业篮球联赛，球员薪资动辄数�
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.96\linewidth]{4_01_quantile_profiles.png}
+  \includegraphics[width=0.96\linewidth]{4_1_01_quantile_profiles.png}
   \caption{五核心变量在 0.10--0.90 条件分位点上的回归系数变化}
   \label{fig:qr}
 \end{figure}
 
 从点估计走势看，\mpg{}（$0.1125 \to 0.0663$）、\avgpts{}（$3.128 \to 1.731$）和 \texttt{Age}（$0.1032 \to 0.0703$）的斜率随着薪资分位升高逐渐变缓，与顶薪封顶限制高薪端增长的直觉一致。不过 500 次 Bootstrap 结果显示，五个变量在 Q25 与 Q75 上的斜率差值 95\% 置信区间均包含 0，统计上并不显著。因此，下一步重点转向检验均值项的非线性形态以及残差的条件方差（异方差）结构。
 
-\subsection{GAM/GAMLSS 与 XGBoost--TreeSHAP（Stage 5）}
-为同时放宽线性均值假设、刻画条件异方差并探索特征交互，我们在相同五核心变量上依次引入三类拓展方法：
+\subsection{GAM/GAMLSS、XGBoost--TreeSHAP 与六模型对比（Stage 4.2--4.4）}
+为同时放宽线性均值假设、刻画条件异方差并探索特征交互，我们在相同五核心变量上依次引入三类拓展方法，并最终将六类模型纳入统一交叉验证框架进行对比：
 \begin{enumerate}
-  \item \textbf{广义可加模型（GAM）}：将部分线性项替换为光滑样条函数，$y_i = \beta_0 + \sum_{j \in S} f_j(x_{ij}) + \mathbf{z}_i^\top \boldsymbol{\alpha} + \varepsilon_i$，既保持可加结构的可解释性，又能灵活拟合非线性曲线。本文对 \texttt{Age}、\avgpts{} 和 \mpg{} 采用自由度 $\text{df}=4$ 的自然三次样条，\efg{} 与 \avgtrb{} 保持线性项；
-  \item \textbf{广义可加位置--尺度模型（GAMLSS）}：在 GAM 基础上进一步放松同方差假设，设定 $y_i \mid \mathbf{x}_i \sim \mathcal{N}(\mu_i, \sigma_i^2)$，同时对位置参数 $\mu_i$（样条）与尺度参数 $\ln \sigma_i = \gamma_0 + \gamma_1 \widetilde{\text{Age}}_i + \gamma_2 \widetilde{\text{MPG}}_i$ 建立回归方程，通过极大似然联合估计（GAMLSS-Score 为基于得分函数迭代的稳健估计版本），可直接输出条件预测区间与样本外负对数似然（NLL）；
-  \item \textbf{XGBoost 与精确 TreeSHAP}：XGBoost 通过梯度提升迭代叠加正则化回归树 $\hat{y}_i = \sum_{m=1}^M f_m(\mathbf{x}_i)$，能自动捕捉非线性与特征交互（本文采用 $\text{max\_depth}=2, \text{lr}=0.03, \text{rounds}=200$ 的浅树正则化配置以防止小样本过拟合）；为克服树模型的黑箱局限，进一步利用合作博弈论中的精确 TreeSHAP 算法，将每个样本的预测值唯一分解为基线均值与各特征边际贡献之和 $\hat{y}_i = \phi_0 + \sum_{j=1}^p \phi_{ij}$，从而给出全局重要性、二阶交互强度与个案归因。
+  \item \textbf{广义可加模型（GAM，Stage 4.2）}：将部分线性项替换为光滑样条函数，$y_i = \beta_0 + \sum_{j \in S} f_j(x_{ij}) + \mathbf{z}_i^\top \boldsymbol{\alpha} + \varepsilon_i$，既保持可加结构的可解释性，又能灵活拟合非线性曲线。本文对 \texttt{Age}、\avgpts{} 和 \mpg{} 采用自由度 $\text{df}=4$ 的自然三次样条，\efg{} 与 \avgtrb{} 保持线性项；
+  \item \textbf{广义可加位置--尺度模型（GAMLSS，Stage 4.2）}：在 GAM 基础上进一步放松同方差假设，设定 $y_i \mid \mathbf{x}_i \sim \mathcal{N}(\mu_i, \sigma_i^2)$，同时对位置参数 $\mu_i$（样条）与尺度参数 $\ln \sigma_i = \gamma_0 + \gamma_1 \widetilde{\text{Age}}_i + \gamma_2 \widetilde{\text{MPG}}_i$ 建立回归方程，通过极大似然联合估计；对比版本 \textbf{GAMLSS-Score} 保持相同样条均值结构，将尺度方程改为以 9 变量 OLS 拟合对数薪资的标准化分数 $\tilde{s}_i$ 驱动（$\ln \sigma_i = \gamma_0 + \gamma_1 \tilde{s}_i$，全样本拟合得 $\ln \hat{\sigma}_i = -0.1715 - 0.3387\,\tilde{s}_i$，$p < 0.0001$，尺度比 $0.713$），以检验融入完整九变量信息后区间校准能否进一步改善；
+  \item \textbf{XGBoost 与精确 TreeSHAP（Stage 4.3）}：XGBoost 通过梯度提升迭代叠加正则化回归树 $\hat{y}_i = \sum_{m=1}^M f_m(\mathbf{x}_i)$，能自动捕捉非线性与特征交互（本文采用 $\text{max\_depth}=2, \text{lr}=0.03, \text{rounds}=200$ 的浅树正则化配置以防止小样本过拟合）；为克服树模型的黑箱局限，进一步利用合作博弈论中的精确 TreeSHAP 算法，将每个样本的预测值唯一分解为基线均值与各特征边际贡献之和 $\hat{y}_i = \phi_0 + \sum_{j=1}^p \phi_{ij}$，从而给出全局重要性、二阶交互强度与个案归因。
 \end{enumerate}
-六类模型在统一 10$\times$5 折交叉验证下的对比结果见表~\ref{tab:six_models}。
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.94\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{4_2_01_gamlss_smooth_effects.png}
+    \caption{GAM 与 GAMLSS 光滑效应曲线（\texttt{Age} 呈明显倒 U 形）}
+    \label{fig:gamlss_smooth}
+  \end{subfigure}\\[0.45em]
+  \begin{subfigure}[t]{0.92\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{4_3_01_shap_global_importance.png}
+    \caption{XGBoost 精确 TreeSHAP 全局特征重要性与个体分布}
+    \label{fig:shap_global}
+  \end{subfigure}
+  \caption{非线性光滑效应与 TreeSHAP 全局特征贡献}
+  \label{fig:stage5_core}
+\end{figure}
+
+从 GAM 与 GAMLSS 拟合结果来看（图~\ref{fig:gamlss_smooth}），\texttt{Age} 的非线性 Wald 检验极显著（$\chi^2=25.92, \text{Holm } p=3\times10^{-5}$），曲线先上升后在 30 岁前后见顶回落；\avgpts{} 呈轻微非线性（$p=0.0305, \text{Holm } p=0.0610$）；\mpg{} 整体接近直线（$p=0.4210$）。在 GAMLSS 尺度方程中，标准化 \mpg{} 的系数显著为负（$\gamma=-0.2043, p=0.0016$，每增加 1 个标准差对应尺度比 0.815，见附录图~\ref{fig:app_stage5_a}），说明出场时间越多的主力球员，其薪资残差波动越小；而上场时间较少的边缘替补里混杂了底薪、双向、新秀和老将溢价合同，薪资离散度明显更大。
+
+从 XGBoost 的精确 TreeSHAP 结果看（图~\ref{fig:shap_global}，依赖与交互图见附录图~\ref{fig:app_stage5_b}），五个变量的平均绝对 SHAP 贡献占比依次为 \mpg{}（42.6\%）、\texttt{Age}（24.6\%）、\avgpts{}（21.7\%）、\avgtrb{}（7.3\%）和 \efg{}（3.8\%）；最强的二阶交互项是 \avgpts{}$\times$\mpg{}（平均绝对交互值 0.0837），说明单位时间得分能力需要配合足够的主力出场时间，才能对应更高的薪资水平。图~\ref{fig:shap_waterfalls} 展示了三个典型个案：Jalen Pickett 的预测值（5.401）与实际值（5.403）几乎完全吻合（残差 $+0.0021$）；Patrick Williams 实际薪资（7.496，年薪 1,800 万美元）明显高于模型预测值（5.357，残差 $+2.139$），反映多年期续约合同锁定与当季有限出场/产出之间的错配；Nick Smith Jr. 实际对数薪资仅 0.277（记录年薪 1.32 万美元），远低于模型预测值（5.554，残差 $-5.277$），系极短合同或特殊薪资口径造成的大幅负残差。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\linewidth]{4_3_04_shap_waterfalls.png}
+  \caption{三名代表性球员的 TreeSHAP 局部归因瀑布图}
+  \label{fig:shap_waterfalls}
+\end{figure}
+
+将上述三类拓展模型与线性基准放入统一 10$\times$5 折交叉验证框架进行横向对比（Stage 4.4），结果如表~\ref{tab:six_models} 所示。引入非线性或树结构后，四类进阶模型的折外精度全部高于线性基准。其中 GAM 的点预测表现最好（$\text{RMSE}=0.9431, R^2=0.5027$），GAMLSS 的 MAE 最低（0.6779）且 90\% 预测区间最窄（2.906），GAMLSS-Score 的折外负对数似然最优（$\text{NLL}=1.3162$），90\% 预测区间实际覆盖率为 90.58\%，最贴近名义水平。
 
 \begin{table}[H]
   \centering
-  \caption{六类模型 10$\times$5 折交叉验证折外表现对比（5 核心变量）}
+  \caption{六类模型 10$\times$5 折交叉验证折外表现对比（5 核心变量均值结构）}
   \label{tab:six_models}
   \footnotesize
   \setlength{\tabcolsep}{5pt}
@@ -354,44 +384,13 @@ NBA 是全球商业化程度最高的职业篮球联赛，球员薪资动辄数�
     \end{tabular}
     \begin{tablenotes}[flushleft]
       \footnotesize
-      \item 注：粗体为该指标最优值（90\% 覆盖率越接近 90.0\% 越好）。XGBoost 为点预测模型，不计算高斯 NLL 与预测区间。
+      \item 注：粗体为该指标最优值（90\% 覆盖率越接近 90.0\% 越好）。XGBoost 为点预测模型，不计算高斯 NLL 与预测区间；FGLS-WLS 与 GAMLSS-Score 在方差/尺度子模型中另使用了 9 变量辅助信息。
     \end{tablenotes}
   \end{threeparttable}
 \end{table}
 
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}[t]{0.94\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{5_01_gamlss_smooth_effects.png}
-    \caption{GAM 与 GAMLSS 光滑效应曲线（\texttt{Age} 呈明显倒 U 形）}
-    \label{fig:gamlss_smooth}
-  \end{subfigure}\\[0.45em]
-  \begin{subfigure}[t]{0.92\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{5_05_shap_global_importance.png}
-    \caption{XGBoost 精确 TreeSHAP 全局特征重要性与个体分布}
-    \label{fig:shap_global}
-  \end{subfigure}
-  \caption{非线性光滑效应与 TreeSHAP 全局特征贡献}
-  \label{fig:stage5_core}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.96\linewidth]{5_08_shap_waterfalls.png}
-  \caption{三名代表性球员的 TreeSHAP 局部归因瀑布图}
-  \label{fig:shap_waterfalls}
-\end{figure}
-
-表~\ref{tab:six_models} 显示，引入非线性或树结构后，四类进阶模型的折外精度全部高于线性基准。其中 GAM 的点预测表现最好（$\text{RMSE}=0.9431, R^2=0.5027$），GAMLSS 的 MAE 最低（0.6779）且 90\% 预测区间最窄（2.906），GAMLSS-Score 的折外负对数似然最优（$\text{NLL}=1.3162$），90\% 预测区间实际覆盖率为 90.58\%，最贴近名义水平。
-
-从图~\ref{fig:gamlss_smooth} 和模型检验来看，\texttt{Age} 的非线性 Wald 检验极显著（$\chi^2=25.92, \text{Holm } p=3\times10^{-5}$），曲线先上升后在 30 岁前后见顶回落；\avgpts{} 呈轻微非线性（$p=0.0305, \text{Holm } p=0.0610$）；\mpg{} 整体接近直线（$p=0.4210$）。在 GAMLSS 尺度方程中，\mpg{} 的系数显著为负（$\gamma=-0.2043, p=0.0016$，尺度比 0.815，见附录图~\ref{fig:app_stage5_a}），说明出场时间越多的主力球员，其薪资残差波动越小；而上场时间较少的边缘替补里混杂了底薪、双向、新秀和老将溢价合同，薪资离散度明显更大。
-
-从 XGBoost 的 TreeSHAP 结果看（图~\ref{fig:shap_global}，依赖与交互图见附录图~\ref{fig:app_stage5_b}），五个变量的平均绝对 SHAP 贡献占比依次为 \mpg{}（42.6\%）、\texttt{Age}（24.6\%）、\avgpts{}（21.7\%）、\avgtrb{}（7.3\%）和 \efg{}（3.8\%）；最强的二阶交互项是 \avgpts{}$\times$\mpg{}（平均绝对交互值 0.0837），说明单位时间得分能力需要配合足够的主力出场时间，才能对应更高的薪资水平。图~\ref{fig:shap_waterfalls} 展示了三个典型个案：Jalen Pickett 的预测值（5.401）与实际值（5.403）几乎完全吻合（残差 $+0.0021$）；Patrick Williams 实际薪资（7.496，年薪 1,800 万美元）明显高于模型预测值（5.357，残差 $+2.139$），反映多年期续约合同锁定与当季有限出场/产出之间的错配；Nick Smith Jr. 实际对数薪资仅 0.277（记录年薪 1.32 万美元），远低于模型预测值（5.554，残差 $-5.277$），系极短合同或特殊薪资口径造成的大幅负残差。
-
-\subsection{稳健性与灵敏度检验（Stage 6）}
-为了确认上述结论不依赖极端低薪样本或特定超参数，我们进行了四项稳健性检验，结果汇总在表~\ref{tab:robust}（汇总图与自由度明细见附录~\ref{app:robust}）。总体来看，截尾后 GAM 与 GAMLSS 仍排前二；在线性模型里简单加 $\text{Age}^2$ 反而让折外误差变差，说明样条拟合更有必要；样条自由度取 $\text{df}=4$ 最均衡；XGBoost 树深在 1--3 之间变化时，五个变量的 SHAP 重要性排序完全一致（Spearman $\rho = 1.000$）。
+\subsection{稳健性与灵敏度检验（Stage 4.5）}
+为了确认上述结论不依赖极端低薪样本或特定超参数，我们进行了四项稳健性检验，结果汇总在表~\ref{tab:robust}（汇总图与自由度明细见附录~\ref{app:robust}）。总体来看，截尾后 GAM 与 GAMLSS 系列（GAMLSS-Score 与 GAMLSS）仍稳居前三；在线性模型里简单加 $\text{Age}^2$ 反而让折外误差变差，说明样条拟合更有必要；样条自由度取 $\text{df}=4$ 最均衡；XGBoost 树深在 1--3 之间变化时，五个变量的 SHAP 重要性排序完全一致（Spearman $\rho = 1.000$）。
 
 \begin{table}[H]
   \centering
@@ -403,10 +402,10 @@ NBA 是全球商业化程度最高的职业篮球联赛，球员薪资动辄数�
     \toprule
     \textbf{检验项目} & \textbf{检验方式} & \textbf{主要结果} \\
     \midrule
-    6.1 极端薪资截尾 & 训练集截除 2.5\%/97.5\% 尾部 & GAM（$\text{RMSE}=0.9481$）与 GAMLSS 仍居前二，排序稳定；XGBoost 对截尾略敏感（RMSE 增 0.0116） \\
-    6.2 线性加 $\text{Age}^2$ & 在 OLS/WLS 加入年龄平方项 & 折外 RMSE 反而上升（WLS $0.9563 \to 0.9616$），说明年龄曲线并非对称抛物线，验证了自然三次样条的必要性 \\
-    6.3 样条自由度 & 比较 $\text{df} \in \{2, 3, 4, 5\}$ & $\text{df}=4$ 在点预测与区间校准（$\text{NLL}=1.3542$）间最平衡，$\text{df}=5$ 出现轻度过拟合 \\
-    6.4 树深灵敏度 & 比较 XGBoost $\text{depth} \in \{1,2,3\}$ & $\text{depth}=2$ 折外误差最小（$\text{RMSE}=0.9493$），三种深度下 5 特征 SHAP 排序 Spearman $\rho = 1.000$（完全一致） \\
+    (a) 极端薪资截尾 & 训练集截除 2.5\%/97.5\% 尾部 & GAM（$\text{RMSE}=0.9481$）与 GAMLSS 系列（GAMLSS-Score $0.9488$、GAMLSS $0.9490$）稳居前三；XGBoost 对截尾略敏感（RMSE 增 0.0116） \\
+    (b) 线性加 $\text{Age}^2$ & 在 OLS/WLS 加入年龄平方项 & 折外 RMSE 反而上升（WLS $0.9563 \to 0.9616$），说明年龄曲线并非对称抛物线，验证了自然三次样条的必要性 \\
+    (c) 样条自由度 & 比较 $\text{df} \in \{2, 3, 4, 5\}$ & $\text{df}=4$ 在点预测与区间校准（$\text{NLL}=1.3542$）间最平衡，$\text{df}=5$ 在 GAMLSS 校准与 MAE 上出现轻度过拟合 \\
+    (d) 树深灵敏度 & 比较 XGBoost $\text{depth} \in \{1,2,3\}$ & $\text{depth}=2$ 折外误差最小（$\text{RMSE}=0.9493$），三种深度下 5 特征 SHAP 排序 Spearman $\rho = 1.000$（完全一致） \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -419,14 +418,14 @@ NBA 是全球商业化程度最高的职业篮球联赛，球员薪资动辄数�
 \subsection{主要结论}
 综合各阶段建模与交叉验证结果，本报告得出以下四点结论：
 \begin{enumerate}
-  \item 在 2025--26 赛季 NBA 球员数据中，与薪资关联最强的核心变量是场均出场时间（\mpg{}）、年龄（\texttt{Age}）与每分钟得分（\avgpts{}），三者合计贡献了近九成的 TreeSHAP 预测解释量；\efg{} 条件系数为负主要反映了低球权蓝领内线与高球权核心之间的角色差异。
-  \item 传统五变量模型的样本外精度高于独立高阶模型。在传统五变量基础上加入 10 项高阶指标后，虽然联合检验显著，但没有单个高阶指标通过多重校正，折外 RMSE 仅下降 0.013，说明大部分薪资相关信息已被精简后的传统变量覆盖。
+  \item 在 2025--26 赛季 NBA 球员数据中，与薪资关联最强的核心变量是场均出场时间（\mpg{}）、年龄（\texttt{Age}）与每分钟得分（\avgpts{}），三者合计贡献了近九成的 TreeSHAP 全局贡献占比；\efg{} 条件系数为负主要反映了低球权蓝领内线与高球权核心之间的角色差异。
+  \item 传统五变量模型的样本外精度高于独立高阶模型。在传统五变量基础上加入 10 项高阶指标后，虽然联合检验显著，但在主口径 OLS+HC3 下无单项通过多重校正（WLS+HC3 下仅 \texttt{STL\%} 一项显著），折外 RMSE 仅下降 0.013 且引入严重多重共线性，说明大部分薪资相关信息已被精简后的传统变量覆盖。
   \item 年龄与薪资之间存在显著的非对称倒 U 形关系，且出场时间越长的球员薪资条件波动越小。同时处理均值非线性与异方差的 GAM/GAMLSS 模型在点预测（最高 $R^2 = 0.5027$）和 90\% 预测区间校准（覆盖率 90.58\%）上表现最好。
   \item 各类模型的折外 $R^2$ 均停留在 0.50 左右。这说明当季场上数据大致只能解释一半的薪资对数变异，另一半变异主要来自多年期合同的签约时间滞后、劳资协议的顶薪/底薪档位限制以及各队薪资空间差异。
 \end{enumerate}
 
 \subsection{模型应用}
-在实际业务中，本文的 GAMLSS 与 TreeSHAP 模型可以用于两个方面。一是\textbf{自由市场报价参考与风控}：GAMLSS-Score 不仅给出预期薪资，还能根据球员的 \mpg{} 和 \texttt{Age} 输出校准良好的 90\% 预测区间，球队管理层在给边缘轮换球员（残差方差大）报价时可以参考区间上下限，减少溢价风险。二是\textbf{合同性价比筛查}：结合模型残差和 TreeSHAP 个案瀑布图，可以直观看出某名球员薪资偏高或偏低的具体来源，辅助球队在交易市场上寻找低薪高产的补强人选，或排查队内表现低于合同预期的风险合约。
+在实际业务中，本文的 GAMLSS 与 TreeSHAP 模型可以用于两个方面。一是\textbf{自由市场报价参考与风控}：GAMLSS 与 GAMLSS-Score 不仅给出预期薪资，还能结合球员的 \mpg{}、\texttt{Age} 或九变量综合拟合分数输出校准良好的 90\% 预测区间，球队管理层在给边缘轮换球员（残差方差大）报价时可以参考区间上下限，减少溢价风险。二是\textbf{合同性价比筛查}：结合模型残差和 TreeSHAP 个案瀑布图，可以直观看出某名球员薪资偏高或偏低的具体来源，辅助球队在交易市场上寻找低薪高产的补强人选，或排查队内表现低于合同预期的风险合约。
 
 \subsection{不足与改进方向}
 本报告仍有三点可以继续完善：第一，本文使用单赛季横截面数据，后续可收集多赛季面板数据，将因变量改为新签合同年均薪资并与签约前 1--2 赛季数据匹配，以消除旧合同滞后的干扰；第二，数据中未包含选秀顺位、联盟球龄、伤病出勤史及球队奢侈税状态等制度性变量，补充这些信息有望进一步提高模型解释度；第三，残差在极低薪端仍存在左偏重尾现象，后续可在 GAMLSS 中尝试 Student-$t$ 或偏正态分布族，以改善极端低薪端的区间预测效果。

@@ -1,4 +1,4 @@
-"""Stage 4 / 5.1–5.2 / 6 分位数回归、GAM/GAMLSS 与稳健性检验可视化模块。"""
+"""Stage 4.1 / 4.2 / 4.5 分位数回归、GAM/GAMLSS 与稳健性检验可视化模块。"""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def plot_quantile_profiles(
             ax.legend(frameon=False, fontsize=8.5)
 
     flat_axes[-1].axis("off")
-    fig.suptitle("Stage 4：五变量条件分位数回归系数剖面（τ = 0.10 至 0.90）", fontsize=13)
+    fig.suptitle("五变量条件分位数回归系数剖面（τ = 0.10 至 0.90）", fontsize=13)
     fig.tight_layout()
     return _finalize(fig, save_path, show)
 
@@ -117,7 +117,7 @@ def plot_gamlss_smooth_effects(
         ax.set(xlabel=FEATURE_LABELS[feat], ylabel="对数薪资部分变化", title=feat)
         ax.legend(frameon=False, fontsize=8.5)
 
-    fig.suptitle("Stage 5.1：GAM 与 GAMLSS 非线性部分均值函数（df=4 自然三次样条）", fontsize=13)
+    fig.suptitle("GAM 与 GAMLSS 非线性部分均值函数（df=4 自然三次样条）", fontsize=13)
     fig.tight_layout()
     return _finalize(fig, save_path, show)
 
@@ -152,10 +152,11 @@ def plot_gamlss_scale_ratio(
     ax.fill_between(grid, lo, hi, color=MODEL_COLORS["GAMLSS"], alpha=0.18, label="95% 稳健置信带")
     ax.axhline(1.0, color=GRAY, linestyle="--", linewidth=1, label="参考线（比值=1）")
     ax.axvline(mpg_mean, color=ORANGE, linestyle=":", linewidth=1.1, label=f"平均 MPG={mpg_mean:.1f}")
+    drop_pct = (1.0 - float(mpg_row["Scale Ratio"])) * 100.0
     ax.set(
         xlabel="场均上场时间 MPG（分钟/场）",
         ylabel="相对平均 MPG 的条件尺度比",
-        title="Stage 5.2：GAMLSS 条件尺度随上场时间的变化（每+1 SD 降低 18.5%）",
+        title=f"GAMLSS 条件尺度随上场时间的变化（每+1 SD 降低 {drop_pct:.1f}%）",
     )
     ax.legend(frameon=False)
     fig.tight_layout()
@@ -211,7 +212,7 @@ def plot_gamlss_diagnostics(
     axes[1, 1].set(xlabel="名义覆盖率", ylabel="实际折外覆盖率", title="10 轮折外预测区间校准曲线")
     axes[1, 1].legend(frameon=False, fontsize=8.5)
 
-    fig.suptitle("Stage 5.2：GAMLSS 条件分布与概率预测诊断", fontsize=13)
+    fig.suptitle("GAMLSS 条件分布与概率预测诊断", fontsize=13)
     fig.tight_layout()
     return _finalize(fig, save_path, show)
 
@@ -221,19 +222,19 @@ def plot_robustness_summary(
     save_path: Path | None = None,
     show: bool = False,
 ) -> plt.Figure:
-    """绘制 Stage 6 四项灵敏度与稳健性检验 2×2 汇总图。"""
+    """绘制 Stage 4.5 四项灵敏度与稳健性检验 2×2 汇总图。"""
     configure_matplotlib()
     fig, axes = plt.subplots(2, 2, figsize=(12.2, 8.0))
 
-    # 6.1 截尾敏感性（RMSE 变化）
+    # (a) 截尾敏感性（RMSE 变化）
     trim_df = rob_res.sample_trim_summary
     ax = axes[0, 0]
     colors = [MODEL_COLORS[m] for m in trim_df.index]
     ax.barh(trim_df.index, trim_df["RMSE Change"], color=colors, alpha=0.88)
     ax.axvline(0, color=GRAY, linewidth=1)
-    ax.set(xlabel="截尾后折外 RMSE 变化（+表示误差上升）", title="6.1 训练折 2.5%/97.5% 截尾敏感性")
+    ax.set(xlabel="截尾后折外 RMSE 变化（+表示误差上升）", title="(a) 训练折 2.5%/97.5% 截尾敏感性")
 
-    # 6.2 年龄平方项
+    # (b) 年龄平方项
     age_df = rob_res.age2_cv_summary["RMSE"].unstack("Spec")
     ax = axes[0, 1]
     x = np.arange(len(age_df))
@@ -242,11 +243,13 @@ def plot_robustness_summary(
     ax.bar(x + w / 2, age_df["加入年龄平方项"], width=w, color=ORANGE, label="加入 Age_Centered_Sq")
     ax.set_xticks(x)
     ax.set_xticklabels(age_df.index)
-    ax.set_ylim(0.94, 0.97)
-    ax.set(ylabel="折外 RMSE", title="6.2 年龄平方项对线性模型折外 RMSE 的影响")
+    ymin = float(age_df.to_numpy().min()) - 0.015
+    ymax = float(age_df.to_numpy().max()) + 0.010
+    ax.set_ylim(ymin, ymax)
+    ax.set(ylabel="折外 RMSE", title="(b) 年龄平方项对线性模型折外 RMSE 的影响")
     ax.legend(frameon=False)
 
-    # 6.3 样条自由度 df=2..5
+    # (c) 样条自由度 df=2..5
     df_sum = rob_res.spline_df_summary
     ax = axes[1, 0]
     dfs = sorted(df_sum.index.get_level_values("Spline DF").unique())
@@ -254,10 +257,10 @@ def plot_robustness_summary(
         sub = df_sum.xs(m, level="Model")
         ax.plot(dfs, sub.loc[dfs, "RMSE"], marker="o", linewidth=2, color=MODEL_COLORS[m], label=f"{m} RMSE")
     ax.set_xticks(dfs)
-    ax.set(xlabel="样条自由度 df", ylabel="折外 RMSE", title="6.3 GAM/GAMLSS 样条自由度敏感性")
+    ax.set(xlabel="样条自由度 df", ylabel="折外 RMSE", title="(c) GAM/GAMLSS 样条自由度敏感性")
     ax.legend(frameon=False)
 
-    # 6.4 XGBoost 树深 1..3
+    # (d) XGBoost 树深 1..3
     depth_df = rob_res.xgb_depth_summary
     ax = axes[1, 1]
     depths = depth_df.index.to_numpy()
@@ -266,8 +269,13 @@ def plot_robustness_summary(
         ax.annotate(f"{val:.4f}", (d, val), xytext=(0, 7), textcoords="offset points", ha="center", fontsize=9)
     ax.set_xticks(depths)
     ax.margins(x=0.12, y=0.22)
-    ax.set(xlabel="最大树深 max_depth", ylabel="折外 RMSE", title="6.4 XGBoost 树深度敏感性（SHAP 排序 ρ=1.0）")
+    min_rho = float(rob_res.xgb_rank_corr["Spearman_rho"].min())
+    ax.set(
+        xlabel="最大树深 max_depth",
+        ylabel="折外 RMSE",
+        title=f"(d) XGBoost 树深度敏感性（SHAP 排序最小 ρ={min_rho:.2f}）",
+    )
 
-    fig.suptitle("Stage 6：四项灵敏度分析与稳健性检验汇总", fontsize=13)
+    fig.suptitle("四项灵敏度分析与稳健性检验汇总", fontsize=13)
     fig.tight_layout()
     return _finalize(fig, save_path, show)

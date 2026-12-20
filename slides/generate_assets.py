@@ -1,4 +1,4 @@
-"""Generate high-DPI Anthropic-editorial NBA tactical artwork, centered STIX LaTeX equations, and charts."""
+"""Generate high-DPI NBA tactical artwork, centered STIX LaTeX equations, and charts."""
 from pathlib import Path
 import numpy as np
 import matplotlib
@@ -284,6 +284,11 @@ def make_all_formulas():
         bg_hex=OATMEAL, fontsize=15.5, figsize=(5.4, 0.68)
     )
     make_formula_png(
+        "eq_fit_gamlss_score.png",
+        r"$\ln \hat{\sigma}_i = -0.1715 - 0.3387\,\tilde{s}_i$",
+        bg_hex=OATMEAL, fontsize=15.5, figsize=(5.4, 0.64)
+    )
+    make_formula_png(
         "eq_p12_fgls_stacked.png",
         r"$\ln(e_i^2) = \alpha_0 + \alpha_1 \hat{y}_i + u_i$" + "\n" + r"$\hat{\sigma}_i^2 = \exp(\hat{\alpha}_0 + \hat{\alpha}_1 \hat{y}_i),\quad w_i = \dfrac{1}{\hat{\sigma}_i^2}$",
         bg_hex=OATMEAL, fontsize=14.2, figsize=(5.8, 1.18)
@@ -319,7 +324,7 @@ def make_all_formulas():
     )
     make_formula_png(
         "eq_th_bic.png",
-        r"$\mathrm{BIC} = n\ln\!\left(\dfrac{\mathrm{SSE}_w}{n}\right) + k\ln n$",
+        r"$\mathrm{BIC} = -2\ell(\hat{\theta}) + p\ln n$",
         bg_hex=OATMEAL, fontsize=15.0, figsize=(4.5, 0.72)
     )
     make_formula_png(

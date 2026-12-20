@@ -1,4 +1,4 @@
-"""Stage 5.1–5.2：GAM（自然三次样条）与 GAMLSS（正态位置–尺度模型）。
+"""Stage 4.2：GAM（自然三次样条）与 GAMLSS（正态位置–尺度模型）。
 
 提供：
   - fit_gam_gamlss / predict_gam_gamlss（无全局状态依赖，显式接受 spline_df 与 scale_features）
@@ -269,7 +269,7 @@ def run_gamlss_inference(
 
 @dataclass
 class NonlinearStageResult:
-    """Stage 5.1–5.2 全套结果（全样本模型 + 推断 + 五模型统一折外验证）。"""
+    """Stage 4.2 全套结果（全样本模型 + 推断 + 五模型统一折外验证）。"""
 
     full_model: GAMGAMLSSModel
     inference: GAMLSSInferenceResult
@@ -288,7 +288,7 @@ def run_nonlinear_stage(
     n_repeats: int = N_REPEATS,
     seed: int = RANDOM_SEED,
 ) -> NonlinearStageResult:
-    """运行 Stage 5.1–5.2：全样本 GAM/GAMLSS 推断 + 五统计模型统一折外分布验证。"""
+    """运行 Stage 4.2：全样本 GAM/GAMLSS 推断 + 五统计模型统一折外分布验证。"""
     X_core = df[CORE_FEATURES].copy()
     X_full = df[FULL_TRADITIONAL_FEATURES].copy()
     y = df[Y_COL].to_numpy(dtype=float)

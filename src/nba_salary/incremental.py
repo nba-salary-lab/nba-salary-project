@@ -55,6 +55,7 @@ class IncrementalTestResult:
     cv_ols_summary: pd.DataFrame
     wls_fit_table: pd.DataFrame
     wls_incremental_tests: pd.DataFrame
+    coef_C_wls_advanced: pd.DataFrame
     cv_wls_paired_5: pd.DataFrame
     cv_wls_paired_9: pd.DataFrame
 
@@ -101,6 +102,29 @@ def _advanced_coef_table(fit, base_fields: list[str], data: pd.DataFrame, y: np.
                 "ci_low": float(ci.loc[col, 0]),
                 "ci_high": float(ci.loc[col, 1]),
                 "drop_R2_loss": float(fit.rsquared - reduced_fit.rsquared),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def _advanced_coef_table_wls(fit_wls) -> pd.DataFrame:
+    """提取统一权重 FGLS-WLS 合并模型 C 中高阶指标的 HC3 系数、95% CI 与 Holm 校正 p 值。"""
+    ci = fit_wls.conf_int()
+    p_vals = fit_wls.pvalues.loc[ADVANCED_FEATURES].to_numpy(dtype=float)
+    holm_p = multipletests(p_vals, method="holm")[1]
+
+    rows = []
+    for idx, col in enumerate(ADVANCED_FEATURES):
+        rows.append(
+            {
+                "variable": col,
+                "coef": float(fit_wls.params[col]),
+                "HC3_SE": float(fit_wls.bse[col]),
+                "z": float(fit_wls.tvalues[col]),
+                "p": float(p_vals[idx]),
+                "Holm_p": float(holm_p[idx]),
+                "ci_low": float(ci.loc[col, 0]),
+                "ci_high": float(ci.loc[col, 1]),
             }
         )
     return pd.DataFrame(rows)
@@ -231,23 +255,24 @@ def run_incremental_test(
     ols_fit_table = pd.DataFrame(fit_rows).set_index("model")
 
     ols_incr = pd.DataFrame(
-        {
-            "A -> C": _incremental_row(
+        [
+            _incremental_row(
                 ols_fits["A"].rsquared,
                 ols_fits["C"].rsquared,
                 ols_fits["A"].ssr,
                 ols_fits["C"].ssr,
                 ols_fits["C"],
             ),
-            "A2 -> C2": _incremental_row(
+            _incremental_row(
                 ols_fits["A2"].rsquared,
                 ols_fits["C2"].rsquared,
                 ols_fits["A2"].ssr,
                 ols_fits["C2"].ssr,
                 ols_fits["C2"],
             ),
-        }
-    ).T
+        ],
+        index=["A -> C", "A2 -> C2"],
+    )
 
     # 验证 FWL 等价性：用正交残差矩阵 U 回归的高阶系数与完整模型 C 完全一致
     u5_df = pd.DataFrame(u5_dict, index=df.index)
@@ -298,23 +323,25 @@ def run_incremental_test(
         )
     wls_fit_table = pd.DataFrame(wls_rows).set_index("model")
     wls_incr = pd.DataFrame(
-        {
-            "A -> C": _incremental_row(
+        [
+            _incremental_row(
                 wls_fit_table.loc["A", "weighted_R2"],
                 wls_fit_table.loc["C", "weighted_R2"],
                 wls_fit_table.loc["A", "weighted_SSE"],
                 wls_fit_table.loc["C", "weighted_SSE"],
                 wls_hc3["C"],
             ),
-            "A2 -> C2": _incremental_row(
+            _incremental_row(
                 wls_fit_table.loc["A2", "weighted_R2"],
                 wls_fit_table.loc["C2", "weighted_R2"],
                 wls_fit_table.loc["A2", "weighted_SSE"],
                 wls_fit_table.loc["C2", "weighted_SSE"],
                 wls_hc3["C2"],
             ),
-        }
-    ).T
+        ],
+        index=["A -> C", "A2 -> C2"],
+    )
+    coef_C_wls = _advanced_coef_table_wls(wls_hc3["C"])
 
     cv_wls_repeat = _run_paired_cv(df, y, wls_specs, True, n_splits, n_repeats, seed)
     cv_wls_paired_5 = _summarize_paired_diff(cv_wls_repeat, "A", "C")
@@ -334,6 +361,7 @@ def run_incremental_test(
         cv_ols_summary=cv_ols_summary,
         wls_fit_table=wls_fit_table,
         wls_incremental_tests=wls_incr,
+        coef_C_wls_advanced=coef_C_wls,
         cv_wls_paired_5=cv_wls_paired_5,
         cv_wls_paired_9=cv_wls_paired_9,
     )

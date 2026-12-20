@@ -1,4 +1,4 @@
-"""Stage 4：条件分位数回归与分位点间系数差的配对 Bootstrap 检验。"""
+"""Stage 4.1：条件分位数回归与分位点间系数差的配对 Bootstrap 检验。"""
 
 from __future__ import annotations
 
@@ -92,17 +92,22 @@ def run_quantile_regression(
         index="variable", columns="quantile", values="coef"
     ).reindex(feat_list)
 
-    # 与 FGLS-WLS 条件均值系数对照
-    wls_base = fit_fgls_wls(df[feat_list], y_qr, df[FULL_TRADITIONAL_FEATURES])
-    wls_series = pd.Series(wls_base.beta_wls, index=["Intercept"] + feat_list)
-    qr_med = fits[0.50].params.rename({"const": "Intercept"})
-    mean_vs_median = pd.DataFrame(
-        {
-            "FGLS_WLS_mean": wls_series,
-            "QR_median": qr_med,
-            "median_minus_mean": qr_med - wls_series,
-        }
-    )
+    # 与 FGLS-WLS 条件均值系数对照（仅当包含中位数 tau=0.50 时计算）
+    if 0.50 in fits:
+        wls_base = fit_fgls_wls(df[feat_list], y_qr, df[FULL_TRADITIONAL_FEATURES])
+        wls_series = pd.Series(wls_base.beta_wls, index=["Intercept"] + feat_list)
+        qr_med = fits[0.50].params.rename({"const": "Intercept"})
+        mean_vs_median = pd.DataFrame(
+            {
+                "FGLS_WLS_mean": wls_series,
+                "QR_median": qr_med,
+                "median_minus_mean": qr_med - wls_series,
+            }
+        )
+    else:
+        mean_vs_median = pd.DataFrame(
+            columns=["FGLS_WLS_mean", "QR_median", "median_minus_mean"]
+        )
 
     # 代表性变量变动对应的条件分位数百分比变化
     changes = {

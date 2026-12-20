@@ -1,4 +1,4 @@
-"""Stage 2A / 2B / 3 线性回归与增量检验可视化模块。"""
+"""Stage 2a / 2b / 3 线性回归与增量检验可视化模块。"""
 
 from __future__ import annotations
 
@@ -22,6 +22,15 @@ def _finalize(fig: plt.Figure, save_path: Path | None, show: bool) -> plt.Figure
     else:
         plt.close(fig)
     return fig
+
+
+def _path_title_label(config_name: str) -> str:
+    """将配置名转为不含 Stage 前缀的图表路径名称。"""
+    if "传统" in config_name:
+        return "传统统计量回归路径"
+    if "高阶" in config_name:
+        return "高阶统计量回归路径"
+    return config_name.split("_", 1)[-1]
 
 
 def plot_residual_diagnostics(
@@ -50,7 +59,7 @@ def plot_residual_diagnostics(
         row_axes[1].axvline(0, color=GRAY, linestyle="--", linewidth=1)
         row_axes[1].set(xlabel=label, ylabel="球员人数", title=f"{label}分布")
 
-    fig.suptitle(f"{res.config.name}：异方差修正前后残差诊断", fontsize=13)
+    fig.suptitle(f"{_path_title_label(res.config.name)}：异方差修正前后残差诊断", fontsize=13)
     fig.tight_layout()
     return _finalize(fig, save_path, show)
 
@@ -104,7 +113,7 @@ def plot_influence_diagnostics(
     axes[1].set(xlabel="Cook's D", title="Cook's D 最大的 10 名球员")
     axes[1].legend(frameon=False)
 
-    fig.suptitle(f"{res.config.name}（最终模型 {res.final_model_id}）：异常值与高影响点诊断", fontsize=13)
+    fig.suptitle(f"{_path_title_label(res.config.name)}（最终模型 {res.final_model_id}）：异常值与高影响点诊断", fontsize=13)
     fig.tight_layout()
     return _finalize(fig, save_path, show)
 
@@ -134,7 +143,7 @@ def plot_cross_correlation_heatmaps(
                 ax.text(j, i, f"{val:.2f}", ha="center", va="center", fontsize=7.5, color=txt_color)
         ax.grid(False)
     fig.colorbar(im, ax=axes, fraction=0.025, pad=0.02, label="相关系数")
-    fig.suptitle("Stage 3：传统统计量与高阶统计量的信息重叠度", fontsize=13)
+    fig.suptitle("传统统计量与高阶统计量的信息重叠度", fontsize=13)
     return _finalize(fig, save_path, show)
 
 
@@ -168,6 +177,6 @@ def plot_paired_cv_comparison(
         ax_bot.set(title=f"配对差值 C − A（{metric}）", xlabel="重复轮次", ylabel=f"Δ{metric}")
         ax_bot.legend(frameon=False, fontsize=8.5)
 
-    fig.suptitle("Stage 3：加入十项高阶指标前后的配对折外预测对比（10×5 折 CV）", fontsize=13)
+    fig.suptitle("加入十项高阶指标前后的配对折外预测对比（10×5 折 CV）", fontsize=13)
     fig.tight_layout()
     return _finalize(fig, save_path, show)
