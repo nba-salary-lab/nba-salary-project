@@ -56,8 +56,7 @@ nba_salary_project/
 │   ├── run_stage_4_1_qr.py                  # 单独运行 Stage 4.1（分位数回归）
 │   ├── run_stage_4_2_to_4_4_ext.py          # 单独运行 Stage 4.2–4.4（GAM/GAMLSS、XGBoost-SHAP 与六模型对比）
 │   ├── run_stage_4_5_robust.py              # 单独运行 Stage 4.5（稳健性检验）
-│   ├── plot_overview_pipeline.py            # 绘制报告技术路线图（Stage 1–5）
-│   └── verify_repro.py                      # 全流水线核心指标自检脚本
+│   └── plot_overview_pipeline.py            # 绘制报告技术路线图（Stage 1–5）
 ├── notebooks/
 │   └── NBA球员薪资回归_主控程序.ipynb        # 模块化交互式展示 Notebook
 ├── outputs/                                 # 运行生成的 CSV 表格与 300dpi PNG 图表
@@ -100,12 +99,7 @@ python scripts/run_stage_4_2_to_4_4_ext.py
 python scripts/run_stage_4_5_robust.py
 ```
 
-### 3. 运行全流水线指标自检
-```powershell
-python scripts/verify_repro.py
-```
-
-### 4. 交互式审阅
+### 3. 交互式审阅
 打开 `notebooks/NBA球员薪资回归_主控程序.ipynb` 并按顺序运行单元格，即可查看完整文字解读、核心统计表与可视化图表。
 
 ---
